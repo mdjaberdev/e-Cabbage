@@ -26,6 +26,8 @@ import Container from "../common/Container";
 
 const Banner = () => {
   const [sliderProducts, setSliderProducts] = useState([]);
+  const [swiperInstance, setSwiperInstance] = useState(null);
+  const [activeIndex, setActiveIndex] = useState(0);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -34,7 +36,9 @@ const Banner = () => {
         const { data } = await axios.get(
           "https://dummyjson.com/products/category/groceries",
         );
-        setSliderProducts(data.products);
+        if (data && Array.isArray(data.products)) {
+          setSliderProducts(data.products);
+        }
       } catch (error) {
         console.error("Error fetching banner products:", error);
       }
@@ -43,137 +47,180 @@ const Banner = () => {
     fetchBannerProducts();
   }, []);
 
+
   const bannerSlides =
-    sliderProducts.length > 0 ? sliderProducts.slice(7, 11) : [];
+    sliderProducts.length >= 11
+      ? sliderProducts.slice(7, 11)
+      : sliderProducts.slice(0, 4);
+
+  const handleThumbnailClick = (index) => {
+    if (swiperInstance) {
+      swiperInstance.slideToLoop(index);
+    }
+  };
 
   return (
-    <div className="relative bg-[#F6F9F0] pb-28 sm:pb-32 lg:pb-36 overflow-hidden select-none [&_.swiper-pagination]:!bottom-[20px] sm:[&_.swiper-pagination]:!bottom-[24px] [&_.swiper-pagination]:!flex [&_.swiper-pagination]:!justify-center [&_.swiper-pagination]:!items-center [&_.swiper-pagination]:!gap-2.5 [&_.swiper-pagination]:!z-20 [&_.swiper-pagination-bullet]:!w-[10px] sm:[&_.swiper-pagination-bullet]:!w-[24px] [&_.swiper-pagination-bullet]:!h-[10px] [&_.swiper-pagination-bullet]:!rounded-full [&_.swiper-pagination-bullet]:!bg-[#80b500]/30 [&_.swiper-pagination-bullet]:!opacity-100 [&_.swiper-pagination-bullet]:!m-0 [&_.swiper-pagination-bullet]:!transition-all [&_.swiper-pagination-bullet]:!duration-500 [&_.swiper-pagination-bullet-active]:!w-[42px] [&_.swiper-pagination-bullet-active]:!bg-[#80B500] [&_.swiper-slide]:!opacity-0 [&_.swiper-slide]:!pointer-events-none [&_.swiper-slide-active]:!opacity-100 [&_.swiper-slide-active]:!pointer-events-auto">
+    <div className="relative bg-[#F6F9F0] pb-24 sm:pb-28 lg:pb-32 overflow-hidden select-none">
+      {/* Background Soft  Orbs */}
       <div className="absolute top-[-10%] right-[-5%] w-[450px] h-[450px] bg-[#80B500]/10 rounded-full blur-[120px] pointer-events-none -z-10" />
       <div className="absolute bottom-10 left-[-5%] w-[350px] h-[350px] bg-[#E2ECD5]/60 rounded-full blur-[100px] pointer-events-none -z-10" />
 
       {bannerSlides.length > 0 ? (
-        <Swiper
-          modules={[Autoplay, Pagination, EffectFade]}
-          effect={"fade"}
-          fadeEffect={{ crossFade: true }}
-          watchSlidesProgress={true}
-          autoplay={{
-            delay: 5500,
-            disableOnInteraction: false,
-          }}
-          pagination={{ clickable: true }}
-          loop={true}
-          observer={true}
-          observeParents={true}
-        >
-          {bannerSlides.map((product) => (
-            <SwiperSlide key={product.id}>
-              <Container>
-                <div className="flex flex-col lg:flex-row items-center justify-between pt-12 sm:pt-16 lg:pt-24 pb-16 sm:pb-20 lg:pb-28 gap-8 lg:gap-4">
-                  {/* Left Content */}
-                  <div className="text-center lg:text-left w-full lg:w-[55%] z-10">
-                    <div className="inline-flex items-center gap-x-2 bg-white/80 backdrop-blur-md px-4 py-1.5 rounded-full shadow-sm border border-[#80B500]/30 mb-5">
-                      <Images
-                        srcImg={bnrLogo}
-                        className="w-4 h-4 object-contain"
-                      />
-                      <span className="text-[#80B500] text-xs sm:text-sm font-bold font-Nunito uppercase tracking-wider">
-                        100% Organic & Farm Fresh
-                      </span>
-                    </div>
-
-                    {/* Product Title */}
-                    <h1 className="text-3xl sm:text-5xl lg:text-6xl text-gray-900 font-Inter font-black leading-[1.12] tracking-tight mb-4">
-                      {product.title}
-                    </h1>
-
-                    {/* Description */}
-                    <p className="text-gray-600 text-sm sm:text-base font-Nunito line-clamp-2 max-w-[540px] mb-6 mx-auto lg:mx-0 leading-relaxed">
-                      {product.description}
-                    </p>
-                    <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 mb-8 text-sm font-Nunito font-semibold text-gray-700">
-                      <div className="flex items-center gap-1.5">
-                        <MdCheckCircle className="text-[#80B500] text-lg" />
-                        <span>Fresh Harvested</span>
+        <div className="relative z-10">
+          <Swiper
+            onSwiper={setSwiperInstance}
+            onSlideChange={(swiper) => setActiveIndex(swiper.realIndex)}
+            modules={[Autoplay, Pagination, EffectFade]}
+            effect={"fade"}
+            fadeEffect={{ crossFade: true }}
+            autoplay={{
+              delay: 5500,
+              disableOnInteraction: false,
+              pauseOnMouseEnter: true,
+            }}
+            loop={true}
+            observer={true}
+            observeParents={true}
+          >
+            {bannerSlides.map((product) => (
+              <SwiperSlide key={product.id}>
+                <Container>
+                  <div className="flex flex-col lg:flex-row items-center justify-between pt-10 sm:pt-14 lg:pt-20 pb-16 sm:pb-20 lg:pb-24 gap-8 lg:gap-6">
+                    {/* Left Content */}
+                    <div className="text-center lg:text-left w-full lg:w-[52%] z-10">
+                      {/* Top Tagline */}
+                      <div className="inline-flex items-center gap-x-2 bg-white/90 backdrop-blur-md px-4 py-1.5 rounded-full shadow-sm border border-[#80B500]/30 mb-5">
+                        <Images
+                          srcImg={bnrLogo}
+                          className="w-4 h-4 object-contain"
+                        />
+                        <span className="text-[#80B500] text-xs sm:text-sm font-bold font-Nunito uppercase tracking-wider">
+                          100% Organic & Farm Fresh
+                        </span>
                       </div>
-                      <div className="flex items-center gap-1.5">
-                        <MdCheckCircle className="text-[#80B500] text-lg" />
-                        <span>No Pesticides</span>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <MdCheckCircle className="text-[#80B500] text-lg" />
-                        <span>Fast Express Delivery</span>
-                      </div>
-                    </div>
-                    <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-5">
-                      {/* CTA Button */}
-                      <button
-                        onClick={() => navigate(`/product/${product.id}`)}
-                        className="w-full sm:w-auto flex items-center justify-center gap-x-3 py-4 px-8 rounded-full bg-[#80B500] text-white text-base font-Nunito font-bold cursor-pointer shadow-lg shadow-[#80B500]/30 hover:bg-[#6c9b00] hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 group"
-                      >
-                        <MdShoppingCart className="text-xl" />
-                        <span>Order Now</span>
-                        <MdArrowRightAlt className="text-2xl transition-transform duration-300 group-hover:translate-x-1" />
-                      </button>
 
-                      {/* Rating */}
-                      <div className="flex items-center gap-2 bg-white/90 backdrop-blur-sm px-4 py-3 rounded-full border border-gray-200/80 shadow-sm">
-                        <div className="flex items-center text-amber-400 text-lg">
-                          <MdStar />
+                      {/* Product Title */}
+                      <h1 className="text-3xl sm:text-5xl lg:text-6xl text-gray-900 font-Inter font-black leading-[1.12] tracking-tight mb-4">
+                        {product.title}
+                      </h1>
+
+                      {/* Description */}
+                      <p className="text-gray-600 text-sm sm:text-base font-Nunito line-clamp-2 max-w-[520px] mb-6 mx-auto lg:mx-0 leading-relaxed">
+                        {product.description}
+                      </p>
+
+        
+                      <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 mb-8 text-sm font-Nunito font-semibold text-gray-700">
+                        <div className="flex items-center gap-1.5">
+                          <MdCheckCircle className="text-[#80B500] text-lg" />
+                          <span>Fresh Harvested</span>
                         </div>
-                        <span className="text-sm font-extrabold text-gray-800 font-Inter">
-                          {product.rating}
+                        <div className="flex items-center gap-1.5">
+                          <MdCheckCircle className="text-[#80B500] text-lg" />
+                          <span>No Pesticides</span>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <MdCheckCircle className="text-[#80B500] text-lg" />
+                          <span>Fast Express Delivery</span>
+                        </div>
+                      </div>
+
+                      {/* Action Buttons */}
+                      <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-5">
+                        <button
+                          onClick={() => navigate(`/product/${product.id}`)}
+                          className="w-full sm:w-auto flex items-center justify-center gap-x-3 py-4 px-8 rounded-full bg-[#80B500] text-white text-base font-Nunito font-bold cursor-pointer shadow-lg shadow-[#80B500]/30 hover:bg-[#6c9b00] hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 group"
+                        >
+                          <MdShoppingCart className="text-xl" />
+                          <span>Order Now</span>
+                          <MdArrowRightAlt className="text-2xl transition-transform duration-300 group-hover:translate-x-1" />
+                        </button>
+
+                        <div className="flex items-center gap-2 bg-white px-4 py-3 rounded-full border border-gray-200/80 shadow-sm">
+                          <MdStar className="text-amber-400 text-lg" />
+                          <span className="text-sm font-extrabold text-gray-800 font-Inter">
+                            {product.rating}
+                          </span>
+                          <span className="text-xs text-gray-400 font-medium">
+                            (Top Rated)
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/*  Image */}
+                    <div className="w-full lg:w-[48%] flex justify-center items-center relative pt-4 lg:pt-0">
+                      {/* Price Pill Tag */}
+                      <div className="absolute top-2 left-6 sm:left-12 lg:left-2 z-20 bg-white/95 backdrop-blur-md px-4 py-2.5 rounded-2xl shadow-lg border border-white/80 flex flex-col items-start transform -rotate-3 hover:rotate-0 transition-transform duration-300">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 font-Nunito">
+                          Special Offer
                         </span>
-                        <span className="text-xs text-gray-400 font-medium">
-                          (Top Rated)
-                        </span>
+                        <div className="flex items-baseline gap-1.5">
+                          <span className="text-2xl font-black text-[#80B500] font-Inter">
+                            ${product.price}
+                          </span>
+                          {product.discountPercentage && (
+                            <span className="text-xs font-bold text-rose-500 bg-rose-50 px-1.5 py-0.5 rounded">
+                              -{Math.round(product.discountPercentage)}%
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Product Main  */}
+                      <div
+                        onClick={() => navigate(`/product/${product.id}`)}
+                        className="w-[280px] h-[280px] sm:w-[360px] sm:h-[360px] lg:w-[420px] lg:h-[420px] flex items-center justify-center p-6 rounded-full bg-white/80 backdrop-blur-md border-4 border-white shadow-2xl relative cursor-pointer group"
+                      >
+                        <div className="absolute inset-0 bg-gradient-to-tr from-[#80B500]/10 to-transparent rounded-full -z-10 group-hover:scale-105 transition-transform duration-500" />
+                        <img
+                          src={product.thumbnail}
+                          alt={product.title}
+                          className="w-full h-full object-contain filter drop-shadow-[0_20px_25px_rgba(0,0,0,0.12)] transition-transform duration-500 group-hover:scale-110"
+                        />
                       </div>
                     </div>
                   </div>
-                  <div
-                    onClick={() => navigate(`/product/${product.id}`)}
-                    className="w-full lg:w-[45%] flex justify-center items-center relative cursor-pointer group pt-4 lg:pt-0"
-                  >
-                    <div className="absolute w-[260px] h-[260px] sm:w-[360px] sm:h-[360px] lg:w-[420px] lg:h-[420px] bg-gradient-to-tr from-[#80B500]/25 to-[#80B500]/5 rounded-full blur-2xl -z-10 group-hover:scale-105 transition-transform duration-500" />
-                    <div className="absolute top-4 left-6 sm:left-12 lg:left-4 z-20 bg-white/90 backdrop-blur-md px-4 py-2.5 rounded-2xl shadow-lg border border-white flex flex-col items-start transform -rotate-6 group-hover:rotate-0 transition-transform duration-300">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400 font-Nunito">
-                        Special Price
-                      </span>
-                      <div className="flex items-baseline gap-1.5">
-                        <span className="text-2xl font-black text-[#80B500] font-Inter">
-                          ${product.price}
-                        </span>
-                        {product.discountPercentage && (
-                          <span className="text-xs font-bold text-rose-500 bg-rose-50 px-1.5 py-0.5 rounded">
-                            -{Math.round(product.discountPercentage)}%
-                          </span>
-                        )}
-                      </div>
-                    </div>
+                </Container>
+              </SwiperSlide>
+            ))}
+          </Swiper>
 
-                    {/* Product Thumbnail */}
-                    <div className="w-[260px] h-[260px] sm:w-[350px] sm:h-[350px] lg:w-[400px] lg:h-[400px] flex items-center justify-center p-6">
-                      <img
-                        src={product.thumbnail}
-                        alt={product.title}
-                        className="w-full h-full object-contain filter drop-shadow-[0_20px_25px_rgba(0,0,0,0.15)] transition-transform duration-500 group-hover:scale-110"
-                      />
-                    </div>
+          {/* Right Floating  */}
+          <div className="hidden lg:flex flex-col gap-4 absolute right-6 sm:right-10 top-1/2 -translate-y-1/2 z-30 bg-white/70 backdrop-blur-xl p-3 rounded-full border border-white shadow-xl shadow-gray-200/80">
+            {bannerSlides.map((item, index) => {
+              const isActive = activeIndex === index;
+              return (
+                <div
+                  key={item.id}
+                  onClick={() => handleThumbnailClick(index)}
+                  className={`relative w-16 h-16 rounded-full cursor-pointer p-1 transition-all duration-300 group ${
+                    isActive
+                      ? "bg-[#80B500] scale-110 shadow-md shadow-[#80B500]/40 ring-4 ring-[#80B500]/20"
+                      : "bg-white/90 hover:bg-white hover:scale-105 opacity-80 hover:opacity-100 shadow-sm"
+                  }`}
+                >
+                  <div className="w-full h-full rounded-full overflow-hidden bg-white">
+                    <img
+                      src={item.thumbnail}
+                      alt={item.title}
+                      className="w-full h-full object-cover rounded-full transition-transform duration-300 group-hover:scale-110"
+                    />
                   </div>
                 </div>
-              </Container>
-            </SwiperSlide>
-          ))}
-        </Swiper>
+              );
+            })}
+          </div>
+        </div>
       ) : (
         <div className="bg-[#F6F9F0] py-44 text-center font-Nunito text-lg font-semibold text-gray-400 animate-pulse">
-          Loading Fresh Cabbage & Groceries...
+          Loading Fresh Products...
         </div>
       )}
 
-     
-      <div className="relative z-30 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 sm:-mt-14 lg:-mt-16">
-        <div className="bg-white/90 backdrop-blur-xl shadow-2xl shadow-gray-200/60 p-6 lg:p-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 rounded-3xl border border-gray-100/80">
+      {/* Trust Items Bar */}
+      <div className="relative z-30 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 sm:-mt-12">
+        <div className="bg-white/95 backdrop-blur-xl shadow-xl shadow-gray-200/50 p-6 lg:p-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 rounded-3xl border border-gray-100/90">
           <TrustItem
             img={trustOne}
             title="Curated Products"
@@ -205,19 +252,19 @@ const TrustItem = ({ img, title, desc, isLast }) => {
   return (
     <div
       className={`
-        flex items-center gap-4 p-3 rounded-2xl transition-all duration-300 hover:bg-[#F6F9F0] group
+        flex items-center gap-4 p-2.5 rounded-2xl transition-all duration-300 hover:bg-[#F6F9F0] group
         ${!isLast ? "lg:border-r lg:border-gray-100 lg:pr-6" : ""}
       `}
     >
-      <div className="w-14 h-14 shrink-0 rounded-2xl bg-[#F6F9F0] flex items-center justify-center group-hover:scale-110 group-hover:bg-white group-hover:shadow-md transition-all duration-300">
+      <div className="w-12 h-12 shrink-0 rounded-2xl bg-[#F6F9F0] flex items-center justify-center group-hover:scale-110 group-hover:bg-white group-hover:shadow-sm transition-all duration-300">
         <Images srcImg={img} className="w-7 h-7 object-contain" />
       </div>
 
       <div>
-        <h4 className="text-gray-900 text-base lg:text-lg font-Inter font-bold leading-tight">
+        <h4 className="text-gray-900 text-base font-Inter font-bold leading-tight">
           {title}
         </h4>
-        <p className="text-gray-500 text-xs sm:text-sm font-Nunito mt-1">
+        <p className="text-gray-500 text-xs sm:text-sm font-Nunito mt-0.5">
           {desc}
         </p>
       </div>
