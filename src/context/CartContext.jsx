@@ -14,6 +14,9 @@ export const CartProvider = ({ children }) => {
     }
   });
 
+  // Cart Drawer open/close state
+  const [isCartOpen, setIsCartOpen] = useState(false);
+
   useEffect(() => {
     try {
       localStorage.setItem("cart", JSON.stringify(cartItems));
@@ -51,6 +54,9 @@ export const CartProvider = ({ children }) => {
       toast.success(`"${title}" added to your cart!`, { toastId });
       setCartItems((prevItems) => [...prevItems, { ...product, quantity: 1 }]);
     }
+
+    // Product add korar sathe sathe cart drawer visible/open hobe
+    setIsCartOpen(true);
   };
 
   const increaseQuantity = (id) => {
@@ -99,6 +105,9 @@ export const CartProvider = ({ children }) => {
     toast.info("Cart cleared successfully!");
   };
 
+  const openCart = () => setIsCartOpen(true);
+  const closeCart = () => setIsCartOpen(false);
+
   return (
     <CartContext.Provider
       value={{
@@ -108,6 +117,9 @@ export const CartProvider = ({ children }) => {
         decreaseQuantity,
         removeFromCart,
         clearCart,
+        isCartOpen,
+        openCart,
+        closeCart,
       }}
     >
       {children}
