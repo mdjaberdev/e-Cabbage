@@ -1,171 +1,145 @@
 import React, { useState, useCallback } from "react";
 import Container from "../common/Container";
 import Images from "../common/Images";
-import NextArrow from "../common/NextArrow";
-import PreveArrow from "../common/PreveArrow";
 import clientTst from "../../assets/clientTastm.png";
 
 const testimonialSlides = [
   {
     name: "Jessica Taylor",
-    role: "Product Manager",
-    desc: "An absolute pleasure working with this platform. The organic quality and fast delivery service completely exceeded my expectations. Highly recommend to everyone looking for fresh items!",
+    role: "Home Chef & Nutritionist",
+    rating: "5.0",
+    desc: "An absolute pleasure shopping from this organic store. The vegetables arrive crisp, chemical-free, and full of natural flavor every single week.",
   },
   {
-    name: "Lurch Schpellchek",
-    role: "UI/UX designer",
-    desc: "What a load of rubbish bits and bobs pear shaped owt to do with me bubble and squeak jolly good morish tinkety tonk old fruit, car boot my good sir buggered plastered cheeky David, haggle young delinquent say so I said bite your arm off easy peasy. Skive off it's all gone to pot buggered.",
+    name: "Daniel Brooks",
+    role: "Healthy Meal Prepper",
+    rating: "4.9",
+    desc: "Consistent quality from cucumbers and bell peppers to farm-fresh greens. Packaging keeps everything fresh without feeling bruised or over-handled.",
   },
   {
     name: "Michael Smith",
     role: "Software Engineer",
-    desc: "Incredible attention to detail and superb user experience. Everything runs smoothly and the support community is extremely active and helpful.",
+    rating: "5.0",
+    desc: "Incredible attention to detail and superb ordering experience. Everything runs smoothly and the fresh produce makes daily cooking effortless.",
   },
   {
     name: "Sarah Williams",
-    role: "Marketing Head",
-    desc: "The best marketplace for organic and sustainable products. Clean interface, reliable transactions, and amazing customer service all around.",
+    role: "Marketing Lead",
+    rating: "4.9",
+    desc: "A reliable marketplace for natural and sustainable groceries. Clean interface, dependable delivery, and genuinely fresh vegetables for the whole family.",
   },
 ];
 
-const totalSlides = testimonialSlides.length;
-
 const AboutTestimonials = () => {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [slideDirection, setSlideDirection] = useState("next");
+  const [activeIndex, setActiveIndex] = useState(0);
 
-  const handleNext = useCallback(() => {
-    setSlideDirection("next");
-    setCurrentIndex((prevIndex) =>
-      prevIndex === totalSlides - 1 ? 0 : prevIndex + 1,
-    );
+  const handleSelect = useCallback((index) => {
+    setActiveIndex(index);
   }, []);
 
-  const handlePrev = useCallback(() => {
-    setSlideDirection("prev");
-    setCurrentIndex((prevIndex) =>
-      prevIndex === 0 ? totalSlides - 1 : prevIndex - 1,
-    );
-  }, []);
-
-  const handleDotClick = useCallback(
-    (index) => {
-      setSlideDirection(index > currentIndex ? "next" : "prev");
-      setCurrentIndex(index);
-    },
-    [currentIndex],
-  );
+  const activeReview = testimonialSlides[activeIndex];
 
   return (
-    <div className="py-16 sm:py-20 bg-[#f7f5eb]">
+    <section className="py-16 sm:py-20 lg:py-24 bg-white border-t border-gray-100">
       <Container>
-        <div className="text-center max-w-2xl mx-auto mb-12 px-4">
-          <span className="text-[#80B500] text-sm font-Nunito font-bold uppercase tracking-widest bg-white px-4 py-1.5 rounded-full inline-block mb-3 shadow-sm">
-            Testimonials
-          </span>
-          <h3 className="text-Primary text-3xl sm:text-4xl lg:text-[44px] font-bold font-Inter tracking-tight">
-            Client Testimonial
-          </h3>
-          <p className="text-[#546375] text-sm sm:text-base font-Nunito mt-3 leading-relaxed">
-            A highly efficient slip-ring scanner for today's diagnostic
-            requirements.
+        {/* Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div className="max-w-2xl">
+            <span className="text-[#80B500] text-xs sm:text-sm font-Nunito font-bold uppercase tracking-widest bg-[#80B500]/10 px-4 py-1.5 rounded-full inline-block mb-3">
+              Customer Stories
+            </span>
+            <h3 className="text-[#223645] text-3xl sm:text-4xl lg:text-[42px] font-bold font-Inter tracking-tight">
+              Loved By Everyday Fresh Buyers
+            </h3>
+          </div>
+          <p className="text-[#546375] text-sm sm:text-base font-Nunito max-w-md leading-relaxed">
+            Real feedback from households and food lovers who rely on us for
+            clean, farm-sourced vegetables and groceries.
           </p>
         </div>
 
-        <div className="relative mt-10 sm:mt-12 w-full max-w-xl sm:max-w-2xl lg:max-w-3xl mx-auto mb-16 px-6 sm:px-12 lg:px-0">
-          {/* Previous Arrow */}
-          <div
-            onClick={handlePrev}
-            className="absolute left-0 sm:-left-12 lg:-left-20 top-[45%] -translate-y-1/2 z-50 cursor-pointer transition-transform hover:scale-110 active:scale-95"
-          >
-            <PreveArrow />
+        {/* Split Layout: Active Spotlight Card (Left) + Selector List (Right) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          {/* Active Review Card */}
+          <div className="lg:col-span-7 bg-[#FAFDF6] border border-[#80B500]/20 rounded-3xl p-7 sm:p-10 flex flex-col justify-between shadow-xs">
+            <div>
+              <div className="flex items-center justify-between gap-4 mb-6">
+                <span className="inline-flex items-center gap-1.5 text-xs font-Nunito font-bold uppercase tracking-wider text-[#80B500] bg-white px-3.5 py-1.5 rounded-full border border-[#80B500]/15">
+                  Verified Buyer
+                </span>
+                <span className="text-sm font-Inter font-bold text-[#223645] bg-white px-3 py-1 rounded-full border border-gray-100">
+                  ★ {activeReview.rating}
+                </span>
+              </div>
+
+              <blockquote className="text-[#223645] text-lg sm:text-xl lg:text-2xl font-Nunito leading-relaxed">
+                “{activeReview.desc}”
+              </blockquote>
+            </div>
+
+            <div className="mt-8 pt-6 border-t border-[#80B500]/15 flex items-center gap-4">
+              <div className="w-14 h-14 rounded-full overflow-hidden bg-white border border-gray-200 flex-shrink-0">
+                <Images
+                  srcImg={clientTst}
+                  alt={activeReview.name}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div>
+                <h4 className="text-[#223645] text-base sm:text-lg font-bold font-Inter">
+                  {activeReview.name}
+                </h4>
+                <p className="text-[#546375] text-xs sm:text-sm font-Nunito">
+                  {activeReview.role}
+                </p>
+              </div>
+            </div>
           </div>
 
-          {/* Slides Wrapper */}
-          <div className="relative w-full min-h-[420px] sm:min-h-[380px]">
-            {testimonialSlides.map((slide, index) => {
-              let position = index - currentIndex;
-              if (position < 0) position += totalSlides;
-
-              const isVisible = position < 3;
-              const zIndexClasses = ["z-30", "z-20", "z-10", "z-0"];
-
-              const nextClasses = [
-                "translate-x-0 translate-y-0 rotate-0 scale-100 brightness-100",
-                "translate-x-4 sm:translate-x-6 -translate-y-4 sm:-translate-y-5 rotate-3 scale-95 brightness-95",
-                "translate-x-8 sm:translate-x-12 -translate-y-8 sm:-translate-y-10 rotate-6 scale-90 brightness-95",
-              ];
-
-              const prevClasses = [
-                "translate-x-0 translate-y-0 rotate-0 scale-100 brightness-100",
-                "-translate-x-4 sm:-translate-x-6 -translate-y-4 sm:-translate-y-5 -rotate-3 scale-95 brightness-95",
-                "-translate-x-8 sm:-translate-x-12 -translate-y-8 sm:-translate-y-10 -rotate-6 scale-90 brightness-95",
-              ];
-
-              const directionClass =
-                slideDirection === "next"
-                  ? nextClasses[position] || "translate-x-0"
-                  : prevClasses[position] || "translate-x-0";
-
-              const zClass = zIndexClasses[position] || "z-0";
-
+          {/* Clickable Reviewer Selector List */}
+          <div className="lg:col-span-5 flex flex-col justify-between gap-3.5">
+            {testimonialSlides.map((item, idx) => {
+              const isSelected = idx === activeIndex;
               return (
-                <div
-                  key={index}
-                  className={`absolute top-0 left-0 w-full transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] outline-none transform-gpu ${
-                    isVisible
-                      ? "opacity-100 pointer-events-auto"
-                      : "opacity-0 pointer-events-none"
-                  } ${directionClass} ${zClass}`}
+                <button
+                  key={item.name}
+                  type="button"
+                  onClick={() => handleSelect(idx)}
+                  className={`w-full text-left p-4 sm:p-5 rounded-2xl border transition-all duration-200 cursor-pointer flex items-center justify-between gap-4 ${
+                    isSelected
+                      ? "bg-[#80B500] text-white border-[#80B500] shadow-md"
+                      : "bg-white text-[#223645] border-gray-100 hover:border-[#80B500]/40 hover:bg-[#FAFDF6]"
+                  }`}
                 >
-                  <div className="w-full h-[400px] bg-white mt-5 p-6 rounded-[28px] shadow-[0_10px_40px_rgba(12,0,46,0.08)] border border-gray-100 flex flex-col items-center justify-center text-center">
-                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden shadow-sm flex items-center justify-center bg-gray-50 flex-shrink-0">
-                      <Images
-                        srcImg={clientTst}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                    <h4 className="text-[#222D39] text-lg sm:text-xl font-bold font-Inter pt-4">
-                      {slide.name}
-                    </h4>
-                    <h5 className="text-[#959CB1] text-xs sm:text-sm font-Nunito mt-0.5">
-                      {slide.role}
+                  <div className="min-w-0">
+                    <h5 className="font-Inter font-bold text-sm sm:text-base truncate">
+                      {item.name}
                     </h5>
-                    <p className="text-[#5C727D] text-sm sm:text-base font-Nunito max-w-xl mx-auto leading-relaxed pt-3">
-                      {slide.desc}
+                    <p
+                      className={`text-xs sm:text-sm font-Nunito truncate mt-0.5 ${
+                        isSelected ? "text-white/90" : "text-[#546375]"
+                      }`}
+                    >
+                      {item.role}
                     </p>
                   </div>
-                </div>
+
+                  <span
+                    className={`text-xs font-Inter font-bold px-2.5 py-1 rounded-full flex-shrink-0 ${
+                      isSelected
+                        ? "bg-white/20 text-white"
+                        : "bg-[#f7f5eb] text-[#223645]"
+                    }`}
+                  >
+                    ★ {item.rating}
+                  </span>
+                </button>
               );
             })}
           </div>
-
-          {/* Next Arrow */}
-          <div
-            onClick={handleNext}
-            className="absolute right-0 sm:-right-12 lg:-right-20 top-[45%] -translate-y-1/2 z-50 cursor-pointer transition-transform hover:scale-110 active:scale-95"
-          >
-            <NextArrow />
-          </div>
-
-          {/* Dots Navigation */}
-          <div className="mt-14 sm:mt-16 w-full flex justify-center items-center gap-3 z-40 relative">
-            {testimonialSlides.map((_, index) => (
-              <button
-                key={index}
-                onClick={() => handleDotClick(index)}
-                className={`rounded-full transition-all duration-500 cursor-pointer ${
-                  index === currentIndex
-                    ? "bg-[#80B500] w-8 h-[14px] shadow-sm"
-                    : "bg-[#c6dd8c]/60 hover:bg-[#80B500] w-[14px] h-[14px]"
-                }`}
-                aria-label={`Go to slide ${index + 1}`}
-              />
-            ))}
-          </div>
         </div>
       </Container>
-    </div>
+    </section>
   );
 };
 
