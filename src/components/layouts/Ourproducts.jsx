@@ -1,77 +1,75 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import axios from "axios";
-import mixitup from "mixitup";
 
 import Container from "../common/Container";
-import Button from "../common/Button";
 import Products from "../common/Products";
 import Badge from "../common/Badge";
-import { useCart } from "../../context/CartContext";
+
+const CATEGORIES = [
+  { key: "food", label: "Food & Drinks" },
+  { key: "vegetables", label: "Vegetables" },
+  { key: "dried", label: "Dried Foods" },
+  { key: "brek", label: "Bread & Cake" },
+  { key: "fish", label: "Fish & Meat" },
+];
+
+// Map DummyJSON grocery product IDs to each design tab
+const CATEGORY_PRODUCT_IDS = {
+  food: [27, 28, 29, 32, 34, 39, 42, 20],
+  vegetables: [21, 25, 26, 35, 37, 31, 16, 30],
+  dried: [38, 36, 33, 40],
+  brek: [28, 27, 23, 32],
+  fish: [17, 19, 24, 23],
+};
+
+// Animation styles 
+const animationStyles = `
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .animate-fade-up {
+    animation: fadeUp 0.5s ease-out both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-fade-up { animation: none; }
+  }
+`;
 
 const Ourproducts = () => {
-  const containerRef = useRef(null);
-  const mixerRef = useRef(null);
   const [products, setProducts] = useState([]);
-  const { addToCart, cartItems } = useCart();
+  const [activeCategory, setActiveCategory] = useState("food");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const getProducts = async () => {
       try {
+        setLoading(true);
         const { data } = await axios.get(
-          "https://dummyjson.com/products?limit=40",
+          "https://dummyjson.com/products/category/groceries?limit=100",
         );
-
-        const allProducts = data.products.map((item, index) => {
-          let category = "";
-          if (index < 8) category = "food";
-          else if (index < 16) category = "vegetables";
-          else if (index < 24) category = "dried";
-          else if (index < 32) category = "brek";
-          else category = "fish";
-
-          return {
-            ...item,
-            mixCategory: category,
-          };
-        });
-
-        setProducts(allProducts);
+        setProducts(data.products || []);
       } catch (error) {
         console.log(error);
+      } finally {
+        setLoading(false);
       }
     };
 
     getProducts();
   }, []);
 
-  useEffect(() => {
-    if (!products.length || !containerRef.current) return;
-
-    if (mixerRef.current) {
-      mixerRef.current.destroy();
-    }
-
-    mixerRef.current = mixitup(containerRef.current, {
-      selectors: {
-        target: ".mix",
-      },
-      animation: {
-        duration: 400,
-      },
-      load: {
-        filter: ".dried",
-      },
-    });
-
-    return () => {
-      mixerRef.current?.destroy();
-    };
-  }, [products]);
-
-
+  const targetIds = CATEGORY_PRODUCT_IDS[activeCategory] || [];
+  const filteredProducts = targetIds
+    .map((id) => products.find((item) => item.id === id))
+    .filter(Boolean);
 
   return (
     <div className="my-12 sm:my-16 lg:my-20 relative">
+      <style>{animationStyles}</style>
+
       <Container>
         {/* Section Heading */}
         <div className="text-center max-w-2xl mx-auto px-4">
@@ -82,64 +80,67 @@ const Ourproducts = () => {
             A highly efficient slip-ring scanner for today's diagnostic
             requirements.
           </p>
-         
         </div>
 
         {/* Filter Buttons */}
         <div className="flex flex-wrap justify-center gap-2 sm:gap-4 lg:gap-x-10 mt-8 sm:mt-10 px-2">
-          <Button
-            data-filter=".food"
-            className="[&.mixitup-control-active]:bg-white [&.mixitup-control-active]:text-[#223645] rounded-4xl duration-150 cursor-pointer text-xs sm:text-sm px-4 py-2"
-            btnTxt="Food & Drinks"
-          />
-          <Button
-            data-filter=".vegetables"
-            className="[&.mixitup-control-active]:bg-white [&.mixitup-control-active]:text-[#223645] rounded-4xl duration-150 cursor-pointer text-xs sm:text-sm px-4 py-2"
-            btnTxt="Vegetables"
-          />
-          <Button
-            data-filter=".dried"
-            className="[&.mixitup-control-active]:bg-white [&.mixitup-control-active]:text-[#223645] rounded-4xl duration-150 cursor-pointer text-xs sm:text-sm px-4 py-2"
-            btnTxt="Dried Foods"
-          />
-          <Button
-            data-filter=".brek"
-            className="[&.mixitup-control-active]:bg-white [&.mixitup-control-active]:text-[#223645] rounded-4xl duration-150 cursor-pointer text-xs sm:text-sm px-4 py-2"
-            btnTxt="Bread & Cake"
-          />
-          <Button
-            data-filter=".fish"
-            className="[&.mixitup-control-active]:bg-white [&.mixitup-control-active]:text-[#223645] rounded-4xl duration-150 cursor-pointer text-xs sm:text-sm px-4 py-2"
-            btnTxt="Fish & Meat"
-          />
-        </div>
-
-        {/* Products Grid */}
-        <div
-          ref={containerRef}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-8 sm:mt-10"
-        >
-          {products.map((item) => {
-            const roundedDiscount = Math.round(item.discountPercentage);
+          {CATEGORIES.map((category) => {
+            const isActive = activeCategory === category.key;
 
             return (
-              <div key={item.id} className={`mix ${item.mixCategory} relative`}>
-                <Products
-                  id={item.id}
-                  productImg={item.thumbnail}
-                  productReview={`(${item.rating})`}
-                  productTitle={item.title}
-                  productPrice={`$${item.price}`}
-                  stock={item.stock}
-                  productItem={item}
-                />
-                {roundedDiscount > 0 && (
-                  <Badge badgeTxt={`-${roundedDiscount}%`} />
-                )}
-              </div>
+              <button
+                key={category.key}
+                type="button"
+                onClick={() => setActiveCategory(category.key)}
+                aria-pressed={isActive}
+                className={`rounded-4xl duration-150 cursor-pointer text-xs sm:text-sm px-5 py-2.5 font-Nunito font-semibold transition-colors ${
+                  isActive
+                    ? "bg-[#80B500] text-white border border-[#80B500] shadow-sm"
+                    : "bg-white text-[#223645] border border-gray-200 hover:bg-[#80B500] hover:text-white hover:border-[#80B500]"
+                }`}
+              >
+                {category.label}
+              </button>
             );
           })}
         </div>
+
+        {/* Products Grid */}
+        {loading ? (
+          <div className="text-center py-16 text-[#546375] font-Nunito">
+            Loading products...
+          </div>
+        ) : (
+          <div
+            key={activeCategory}
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-8 sm:mt-10"
+          >
+            {filteredProducts.map((item, index) => {
+              const roundedDiscount = Math.round(item.discountPercentage);
+
+              return (
+                <div
+                  key={`${activeCategory}-${item.id}`}
+                  className="relative animate-fade-up"
+                  style={{ animationDelay: `${index * 80}ms` }}
+                >
+                  <Products
+                    id={item.id}
+                    productImg={item.thumbnail}
+                    productReview={`(${item.rating})`}
+                    productTitle={item.title}
+                    productPrice={`$${item.price}`}
+                    stock={item.stock}
+                    itemData={item}
+                  />
+                  {roundedDiscount > 0 && (
+                    <Badge badgeTxt={`-${roundedDiscount}%`} />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
       </Container>
     </div>
   );
