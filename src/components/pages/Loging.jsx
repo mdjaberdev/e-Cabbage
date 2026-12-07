@@ -27,7 +27,7 @@ const Loging = () => {
       {/* Main Container Section */}
       <div className="my-16 md:my-[120px]">
         <Container>
-          <div className="flex flex-col lg:flex-row justify-center gap-10 lg:gap-[90px]">
+          <div className="flex justify-center">
             {/* Login Box */}
             <div className="py-8 px-6 sm:py-[40px] sm:px-[54px] shadow-[0px_4px_20px_0px_rgba(0,0,0,0.08)] bg-white w-full lg:w-[540px] rounded-xl">
               <div className="text-center mb-8 md:mb-[43px]">
@@ -71,83 +71,12 @@ const Loging = () => {
               <p className="text-[#546375] text-sm md:text-base font-Nunito text-center">
                 Don't Have an Account?{" "}
                 <Link
-                  to=""
+                  to="/register"
                   className="text-Primary font-bold hover:text-[#80B500] transition-colors"
                 >
                   Create account
                 </Link>
               </p>
-            </div>
-
-            {/* Register Box */}
-            <div className="py-8 px-6 sm:py-[40px] sm:px-[54px] shadow-[0px_4px_20px_0px_rgba(0,0,0,0.08)] bg-white w-full lg:w-[540px] rounded-xl">
-              <div className="text-center mb-8 md:mb-[43px]">
-                <h4 className="text-Primary text-[28px] md:text-[32px] font-bold font-Inter">
-                  Register
-                </h4>
-                <p className="text-[#546375] text-sm md:text-base font-Nunito mt-1">
-                  Don't have an account? Register below.
-                </p>
-              </div>
-
-              {/* Register Email */}
-              <div className="py-[14px] px-3 border border-[#C2C5E1] rounded-md focus-within:border-[#80B500] transition-colors">
-                <input
-                  className="text-Primary text-base font-Nunito outline-0 w-full bg-transparent"
-                  type="email"
-                  placeholder="Email Address"
-                />
-              </div>
-
-              {/* Register Password */}
-              <div className="py-[14px] px-3 border border-[#C2C5E1] rounded-md my-4 md:my-5 focus-within:border-[#80B500] transition-colors">
-                <input
-                  className="text-Primary text-base font-Nunito outline-0 w-full bg-transparent"
-                  type="password"
-                  placeholder="Create password"
-                />
-              </div>
-              <p className="text-[#546375] text-xs md:text-sm font-Nunito -mt-2 mb-4">
-                Password must contain (@, letter, number)
-              </p>
-
-              {/* First Name */}
-              <div className="py-[14px] px-3 border border-[#C2C5E1] rounded-md focus-within:border-[#80B500] transition-colors">
-                <input
-                  className="text-Primary text-base font-Nunito outline-0 w-full bg-transparent"
-                  type="text"
-                  placeholder="First Name"
-                />
-              </div>
-
-              {/* Last Name */}
-              <div className="py-[14px] px-3 border border-[#C2C5E1] rounded-md my-4 md:my-5 focus-within:border-[#80B500] transition-colors">
-                <input
-                  className="text-Primary text-base font-Nunito outline-0 w-full bg-transparent"
-                  type="text"
-                  placeholder="Last Name"
-                />
-              </div>
-
-              {/* Phone Number */}
-              <div className="py-[14px] px-3 border border-[#C2C5E1] rounded-md focus-within:border-[#80B500] transition-colors">
-                <input
-                  className="text-Primary text-base font-Nunito outline-0 w-full bg-transparent"
-                  type="text"
-                  placeholder="Phone Number"
-                />
-              </div>
-
-              <div className="mt-4 md:mt-5">
-                <label className="text-[#546375] text-sm md:text-base font-Nunito flex items-center gap-2 cursor-pointer">
-                  <input type="checkbox" className="accent-[#80B500] w-4 h-4" />
-                  I agree to Terms & Conditions and All Policy
-                </label>
-              </div>
-
-              <div className="mt-6 md:mt-[28px]">
-                <Button className="w-full" btnTxt={"Create Account"} />
-              </div>
             </div>
           </div>
         </Container>
