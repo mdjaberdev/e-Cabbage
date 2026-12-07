@@ -18,7 +18,7 @@ const ProductGrid = ({
       try {
         setLoading(true);
         const { data } = await axios.get(
-          "https://dummyjson.com/products?limit=100",
+        "https://dummyjson.com/products/category/groceries"
         );
         const productsData = data.products || [];
         setAllProducts(productsData);
