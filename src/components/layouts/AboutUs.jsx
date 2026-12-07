@@ -11,10 +11,31 @@ const AboutUs = () => {
   useEffect(() => {
     const getProducts = async () => {
       try {
+        // Fetch specifically from the groceries category
         const { data } = await axios.get(
-          "https://dummyjson.com/products?limit=40",
+          "https://dummyjson.com/products/category/groceries",
         );
-        setProducts(data.products);
+
+        // Filter to keep only fresh produce / vegetables & fruits
+        const produceKeywords = [
+          "apple",
+          "cucumber",
+          "pepper",
+          "kiwi",
+          "lemon",
+          "mulberry",
+          "onion",
+          "potato",
+          "strawberry",
+        ];
+
+        const veggieProducts = data.products.filter((item) =>
+          produceKeywords.some((keyword) =>
+            item.title.toLowerCase().includes(keyword),
+          ),
+        );
+
+        setProducts(veggieProducts.length > 0 ? veggieProducts : data.products);
       } catch (error) {
         console.error("Error fetching products for about section:", error);
       }
@@ -24,17 +45,17 @@ const AboutUs = () => {
   }, []);
 
   useEffect(() => {
-    if (products.length === 0) return;
+    if (products.length < 2) return;
 
     const interval = setInterval(() => {
-      setCurrentIndex((prev) => (prev >= products.length - 2 ? 0 : prev + 2));
+      setCurrentIndex((prev) => (prev + 2 >= products.length ? 0 : prev + 2));
     }, 6000);
 
     return () => clearInterval(interval);
   }, [products]);
 
   const product1 = products[currentIndex];
-  const product2 = products[currentIndex + 1];
+  const product2 = products[currentIndex + 1] || products[0];
 
   return (
     <section className="bg-white py-12 md:py-16 lg:py-20 overflow-hidden">
@@ -49,7 +70,7 @@ const AboutUs = () => {
                 className="bg-white p-2 sm:p-3 rounded-2xl shadow-md border border-gray-100 transition-all duration-500 hover:shadow-xl hover:border-[#80B500]/50 block cursor-pointer group"
               >
                 <Images
-                  className="w-[140px] xs:w-[160px] sm:w-[200px] lg:w-[240px] h-[260px] sm:h-[380px] lg:h-[460px] object-cover rounded-xl bg-gray-50 transition-transform duration-500 group-hover:scale-105"
+                  className="w-[140px] xs:w-[160px] sm:w-[200px] lg:w-[240px] h-[260px] sm:h-[380px] lg:h-[460px] object-contain p-2 rounded-xl bg-gray-50 transition-transform duration-500 group-hover:scale-105"
                   srcImg={product1.thumbnail}
                   alt={product1.title}
                 />
@@ -62,7 +83,7 @@ const AboutUs = () => {
                 className="mt-8 sm:mt-12 lg:mt-16 bg-white p-2 sm:p-3 rounded-2xl shadow-md border border-gray-100 transition-all duration-500 hover:shadow-xl hover:border-[#80B500]/50 block cursor-pointer group"
               >
                 <Images
-                  className="w-[140px] xs:w-[160px] sm:w-[200px] lg:w-[240px] h-[260px] sm:h-[380px] lg:h-[460px] object-cover rounded-xl bg-gray-50 transition-transform duration-500 group-hover:scale-105"
+                  className="w-[140px] xs:w-[160px] sm:w-[200px] lg:w-[240px] h-[260px] sm:h-[380px] lg:h-[460px] object-contain p-2 rounded-xl bg-gray-50 transition-transform duration-500 group-hover:scale-105"
                   srcImg={product2.thumbnail}
                   alt={product2.title}
                 />
