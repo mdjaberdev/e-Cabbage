@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
-import axios from "axios";
 import Container from "../common/Container";
 import Images from "../common/Images";
 import { useCart } from "../../context/CartContext";
+import { getProducts, initDashboardData } from "../../utils/dashboardStorage";
  // Apnar CartContext er proper path din
 
 const TredingProductsTwo = () => {
@@ -11,18 +11,26 @@ const TredingProductsTwo = () => {
   const [notification, setNotification] = useState("");
 
   useEffect(() => {
-    const getProducts = async () => {
+    let active = true;
+    const loadProducts = async () => {
       try {
-        const { data } = await axios.get(
-          "https://dummyjson.com/products?limit=50",
-        );
-        setProducts(data.products);
+        await initDashboardData();
+        if (active) setProducts(getProducts());
       } catch (error) {
-        console.log("Error fetching products:", error);
+        console.log("Error loading products:", error);
       }
     };
 
-    getProducts();
+    const syncProducts = () => {
+      if (active) setProducts(getProducts());
+    };
+
+    loadProducts();
+    window.addEventListener("cabbage:storage-updated", syncProducts);
+    return () => {
+      active = false;
+      window.removeEventListener("cabbage:storage-updated", syncProducts);
+    };
   }, []);
 
   // Handle Add To Cart using Context
@@ -69,7 +77,7 @@ const TredingProductsTwo = () => {
 
         {/* Products Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mt-8 lg:mt-10">
-          {products.slice(30, 39).map((item) => {
+          {products.slice(0, 9).map((item) => {
             const originalPrice = (
               item.price /
               (1 - item.discountPercentage / 100)

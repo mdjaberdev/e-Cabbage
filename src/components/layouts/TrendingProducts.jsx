@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-import axios from "axios";
 import { Link } from "react-router-dom";
+import { getProducts, initDashboardData } from "../../utils/dashboardStorage";
 
 import { FaCircleChevronRight, FaRegHeart, FaHeart } from "react-icons/fa6";
 import { LuShoppingCart } from "react-icons/lu";
@@ -287,21 +287,29 @@ const TrendingProducts = () => {
   const { addToCart } = useCart();
 
   useEffect(() => {
-    const getProducts = async () => {
+    let active = true;
+    const loadProducts = async () => {
       try {
         setLoading(true);
-        const { data } = await axios.get(
-          "https://dummyjson.com/products?limit=90",
-        );
-        setProducts(data.products);
+        await initDashboardData();
+        if (active) setProducts(getProducts());
       } catch (error) {
-        console.log("Error fetching products:", error);
+        console.log("Error loading products:", error);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
-    getProducts();
+    const syncProducts = () => {
+      if (active) setProducts(getProducts());
+    };
+
+    loadProducts();
+    window.addEventListener("cabbage:storage-updated", syncProducts);
+    return () => {
+      active = false;
+      window.removeEventListener("cabbage:storage-updated", syncProducts);
+    };
   }, []);
 
   const handleModalAddToCart = (item) => {
@@ -365,7 +373,7 @@ const TrendingProducts = () => {
             {loading
               ? [...Array(3)].map((_, idx) => <ProductSkeleton key={idx} />)
               : products
-                  .slice(16, 19)
+                  .slice(0, 3)
                   .map((item) => (
                     <ProductCard
                       key={item.id}
@@ -408,7 +416,7 @@ const TrendingProducts = () => {
             {loading
               ? [...Array(3)].map((_, idx) => <ProductSkeleton key={idx} />)
               : products
-                  .slice(25, 28)
+                  .slice(3, 6)
                   .map((item) => (
                     <ProductCard
                       key={item.id}

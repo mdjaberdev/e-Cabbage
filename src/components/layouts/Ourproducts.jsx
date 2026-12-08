@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import { getProducts, initDashboardData } from "../../utils/dashboardStorage";
 
 import Container from "../common/Container";
 import Products from "../common/Products";
@@ -44,21 +44,29 @@ const Ourproducts = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const getProducts = async () => {
+    let active = true;
+    const loadProducts = async () => {
       try {
         setLoading(true);
-        const { data } = await axios.get(
-          "https://dummyjson.com/products/category/groceries?limit=100",
-        );
-        setProducts(data.products || []);
+        await initDashboardData();
+        if (active) setProducts(getProducts());
       } catch (error) {
         console.log(error);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
-    getProducts();
+    const syncProducts = () => {
+      if (active) setProducts(getProducts());
+    };
+
+    loadProducts();
+    window.addEventListener("cabbage:storage-updated", syncProducts);
+    return () => {
+      active = false;
+      window.removeEventListener("cabbage:storage-updated", syncProducts);
+    };
   }, []);
 
   const targetIds = CATEGORY_PRODUCT_IDS[activeCategory] || [];

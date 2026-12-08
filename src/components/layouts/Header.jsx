@@ -5,8 +5,8 @@ import logo from "/src/assets/logo.png";
 import { IoSearchOutline } from "react-icons/io5";
 import { HiMenuAlt3, HiX } from "react-icons/hi";
 import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
 import { useSearch } from "../../context/SearchContext";
+import { getProducts, initDashboardData } from "../../utils/dashboardStorage";
 
 const Header = () => {
   const [openMenu, setOpenMenu] = useState(false);
@@ -24,12 +24,16 @@ const Header = () => {
 
     const timer = setTimeout(async () => {
       try {
-        const { data } = await axios.get(
-          `https://dummyjson.com/products/search?q=${encodeURIComponent(query)}`,
+        await initDashboardData();
+        const lowerQuery = query.toLowerCase();
+        const matches = getProducts().filter(
+          (item) =>
+            (item.title || "").toLowerCase().includes(lowerQuery) ||
+            (item.category || "").toLowerCase().includes(lowerQuery),
         );
-        setSuggestions(data.products.slice(0, 5));
+        setSuggestions(matches.slice(0, 5));
       } catch (error) {
-        console.error("Error fetching suggestions:", error);
+        console.error("Error searching products:", error);
       }
     }, 300);
 

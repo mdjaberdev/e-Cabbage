@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
-import axios from "axios";
 import Container from "../common/Container";
 import { FaAngleRight, FaStar } from "react-icons/fa";
 import { FaRegHeart, FaHeart } from "react-icons/fa6";
 import { LuShoppingCart } from "react-icons/lu";
 import { useCart } from "../../context/CartContext";
 import { useWishlist } from "../../context/WishlistContext";
+import { getProductById, initDashboardData } from "../../utils/dashboardStorage";
 
 const ProductDetails = () => {
   const { id } = useParams();
@@ -26,21 +26,35 @@ const ProductDetails = () => {
     : false;
 
   useEffect(() => {
-    const fetchSingleProduct = async () => {
+    let active = true;
+    const loadSingleProduct = async () => {
       try {
         setLoading(true);
-        const { data } = await axios.get(
-          `https://dummyjson.com/products/${id}`,
-        );
-        setProduct(data);
-        setSelectedImage(data.thumbnail);
+        await initDashboardData();
+        if (!active) return;
+        const found = getProductById(id);
+        setProduct(found);
+        setSelectedImage(found?.thumbnail || "");
       } catch (error) {
-        console.error("Error fetching product details:", error);
+        console.error("Error loading product details:", error);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
-    fetchSingleProduct();
+
+    const syncProduct = () => {
+      if (!active) return;
+      const found = getProductById(id);
+      setProduct(found);
+      setSelectedImage((prev) => prev || found?.thumbnail || "");
+    };
+
+    loadSingleProduct();
+    window.addEventListener("cabbage:storage-updated", syncProduct);
+    return () => {
+      active = false;
+      window.removeEventListener("cabbage:storage-updated", syncProduct);
+    };
   }, [id]);
 
   const handleAddToCart = () => {

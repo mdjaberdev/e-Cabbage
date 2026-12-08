@@ -101,13 +101,13 @@ export default function Coupons() {
   };
 
   const cardSurface = isDark
-    ? "border-slate-800 bg-slate-900 text-slate-100"
-    : "border-slate-200 bg-white text-slate-900";
+    ? "border-slate-800/90 bg-slate-900/95 text-slate-100"
+    : "border-slate-200/90 bg-white text-slate-900";
   const inputSurface = isDark
-    ? "border-slate-700 bg-slate-800 text-slate-100 placeholder:text-slate-500"
+    ? "border-slate-700/90 bg-slate-800/90 text-slate-100 placeholder:text-slate-500"
     : "border-slate-200 bg-white text-slate-900 placeholder:text-slate-400";
   const mutedText = isDark ? "text-slate-400" : "text-slate-500";
-  const dividerColor = isDark ? "border-slate-800" : "border-slate-100";
+  const dividerColor = isDark ? "border-slate-800/90" : "border-slate-100";
 
   return (
     <div className="space-y-6">
@@ -116,20 +116,33 @@ export default function Coupons() {
         onSubmit={handleAddCoupon}
         className={`rounded-2xl border p-5 shadow-xs ${cardSurface}`}
       >
-        <div className="mb-4 flex items-center gap-2">
-          <TicketPercent className="h-5 w-5 text-emerald-500" />
-          <h2 className="text-sm font-semibold">Create Coupon</h2>
+        <div
+          className={`mb-4 flex items-center justify-between border-b pb-4 ${dividerColor}`}
+        >
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-500 ring-1 ring-inset ring-emerald-500/25">
+              <TicketPercent className="h-5 w-5" />
+            </span>
+            <div>
+              <h2 className="text-sm font-bold tracking-tight">
+                Create Coupon
+              </h2>
+              <p className={`text-xs ${mutedText}`}>
+                Add percentage or fixed-amount promo codes for checkout
+              </p>
+            </div>
+          </div>
         </div>
 
         {error && (
-          <p className="mb-4 rounded-xl bg-rose-500/10 px-3 py-2 text-xs font-medium text-rose-500">
+          <div className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-rose-500">
             {error}
-          </p>
+          </div>
         )}
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <label className="mb-1.5 block text-xs font-medium">
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Coupon Code
             </label>
             <input
@@ -137,13 +150,15 @@ export default function Coupons() {
               value={code}
               onChange={(e) => setCode(e.target.value.toUpperCase())}
               placeholder="CABBAGE20"
-              className={`w-full rounded-xl border px-3 py-2 text-sm font-mono uppercase outline-none focus:border-emerald-500 ${inputSurface}`}
+              className={`w-full rounded-xl border px-3.5 py-2 text-sm font-mono font-semibold uppercase outline-none transition-colors focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 ${inputSurface}`}
               required
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-medium">Discount</label>
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Discount
+            </label>
             <input
               type="number"
               step="0.01"
@@ -151,17 +166,19 @@ export default function Coupons() {
               value={discountValue}
               onChange={(e) => setDiscountValue(e.target.value)}
               placeholder={discountType === "percentage" ? "15" : "5.00"}
-              className={`w-full rounded-xl border px-3 py-2 text-sm outline-none focus:border-emerald-500 ${inputSurface}`}
+              className={`w-full rounded-xl border px-3.5 py-2 text-sm tabular-nums outline-none transition-colors focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 ${inputSurface}`}
               required
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-medium">Type</label>
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Type
+            </label>
             <select
               value={discountType}
               onChange={(e) => setDiscountType(e.target.value)}
-              className={`w-full rounded-xl border px-3 py-2 text-sm outline-none focus:border-emerald-500 ${inputSurface}`}
+              className={`w-full rounded-xl border px-3.5 py-2 text-sm outline-none transition-colors focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 ${inputSurface}`}
             >
               <option value="percentage">Percent (%)</option>
               <option value="fixed">Fixed ($)</option>
@@ -171,7 +188,7 @@ export default function Coupons() {
           <div className="flex items-end">
             <button
               type="submit"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-emerald-700"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-emerald-700 active:scale-[0.99]"
             >
               <Plus className="h-4 w-4" />
               Add Coupon
@@ -181,19 +198,36 @@ export default function Coupons() {
       </form>
 
       {/* Coupons Table */}
-      <div className={`overflow-hidden rounded-2xl border shadow-xs ${cardSurface}`}>
-        <div className={`flex items-center justify-between border-b px-5 py-4 ${dividerColor}`}>
-          <h2 className="text-sm font-semibold">Active & Saved Coupons</h2>
-          <span className={`text-xs font-medium ${mutedText}`}>
+      <div
+        className={`overflow-hidden rounded-2xl border shadow-xs ${cardSurface}`}
+      >
+        <div
+          className={`flex items-center justify-between gap-3 border-b px-5 py-4 ${dividerColor}`}
+        >
+          <div>
+            <h2 className="text-sm font-semibold">Active & Saved Coupons</h2>
+            <p className={`text-xs ${mutedText}`}>
+              Toggle availability or remove existing discount codes
+            </p>
+          </div>
+          <span
+            className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${
+              isDark
+                ? "bg-slate-800 text-slate-300"
+                : "bg-slate-100 text-slate-600"
+            }`}
+          >
             {coupons.length} total
           </span>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table className="w-full border-collapse text-left text-sm">
             <thead>
               <tr
-                className={`border-b text-xs font-semibold uppercase tracking-wider ${dividerColor} ${mutedText}`}
+                className={`border-b text-[11px] font-semibold uppercase tracking-wider ${dividerColor} ${mutedText} ${
+                  isDark ? "bg-slate-950/40" : "bg-slate-50/70"
+                }`}
               >
                 <th className="px-5 py-3">Code</th>
                 <th className="px-5 py-3">Discount</th>
@@ -206,8 +240,24 @@ export default function Coupons() {
             <tbody className={`divide-y ${dividerColor}`}>
               {coupons.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className={`px-5 py-12 text-center text-sm ${mutedText}`}>
-                    No coupons created yet.
+                  <td colSpan={6} className="px-5 py-14 text-center">
+                    <div className="mx-auto flex max-w-xs flex-col items-center gap-2">
+                      <span
+                        className={`flex h-11 w-11 items-center justify-center rounded-full ${
+                          isDark
+                            ? "bg-slate-800 text-slate-400"
+                            : "bg-slate-100 text-slate-500"
+                        }`}
+                      >
+                        <TicketPercent className="h-5 w-5" />
+                      </span>
+                      <p className="text-sm font-semibold">
+                        No coupons created yet
+                      </p>
+                      <p className={`text-xs ${mutedText}`}>
+                        Create your first promo code above to offer discounts.
+                      </p>
+                    </div>
                   </td>
                 </tr>
               ) : (
@@ -215,12 +265,12 @@ export default function Coupons() {
                   <tr
                     key={coupon.id}
                     className={`transition-colors ${
-                      isDark ? "hover:bg-slate-800/40" : "hover:bg-slate-50"
+                      isDark ? "hover:bg-slate-800/50" : "hover:bg-slate-50/80"
                     }`}
                   >
                     <td className="whitespace-nowrap px-5 py-3.5">
                       <span
-                        className={`inline-flex rounded-lg border px-2.5 py-1 font-mono text-xs font-bold ${
+                        className={`inline-flex rounded-lg border px-2.5 py-1 font-mono text-xs font-bold tracking-wide ${
                           isDark
                             ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
                             : "border-emerald-200 bg-emerald-50 text-emerald-700"
@@ -229,15 +279,21 @@ export default function Coupons() {
                         {coupon.code}
                       </span>
                     </td>
-                    <td className="whitespace-nowrap px-5 py-3.5 font-semibold">
+                    <td className="whitespace-nowrap px-5 py-3.5 font-semibold tabular-nums">
                       {coupon.discountType === "percentage"
                         ? `${coupon.discountValue}%`
                         : `$${Number(coupon.discountValue || 0).toFixed(2)}`}
                     </td>
-                    <td className={`whitespace-nowrap px-5 py-3.5 capitalize ${mutedText}`}>
-                      {coupon.discountType === "percentage" ? "Percent" : "Fixed"}
+                    <td
+                      className={`whitespace-nowrap px-5 py-3.5 capitalize ${mutedText}`}
+                    >
+                      {coupon.discountType === "percentage"
+                        ? "Percent"
+                        : "Fixed"}
                     </td>
-                    <td className={`whitespace-nowrap px-5 py-3.5 ${mutedText}`}>
+                    <td
+                      className={`whitespace-nowrap px-5 py-3.5 tabular-nums ${mutedText}`}
+                    >
                       {coupon.usageCount ?? 0}
                     </td>
                     <td className="whitespace-nowrap px-5 py-3.5">
@@ -247,7 +303,7 @@ export default function Coupons() {
                           role="switch"
                           aria-checked={Boolean(coupon.isActive)}
                           onClick={() => handleToggleActive(coupon)}
-                          className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors ${
+                          className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 ${
                             coupon.isActive
                               ? "bg-emerald-600"
                               : isDark
@@ -256,14 +312,22 @@ export default function Coupons() {
                           }`}
                         >
                           <span
-                            className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                              coupon.isActive ? "translate-x-6" : "translate-x-1"
+                            className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-2xs transition-transform duration-200 ${
+                              coupon.isActive
+                                ? "translate-x-6"
+                                : "translate-x-1"
                             }`}
                           />
                         </button>
                         <span
-                          className={`text-xs font-medium ${
-                            coupon.isActive ? "text-emerald-500" : mutedText
+                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                            coupon.isActive
+                              ? isDark
+                                ? "bg-emerald-500/15 text-emerald-300"
+                                : "bg-emerald-50 text-emerald-700"
+                              : isDark
+                                ? "bg-slate-800 text-slate-400"
+                                : "bg-slate-100 text-slate-500"
                           }`}
                         >
                           {coupon.isActive ? "Active" : "Inactive"}
@@ -274,12 +338,13 @@ export default function Coupons() {
                       <button
                         type="button"
                         onClick={() => handleDelete(coupon.id)}
-                        className={`rounded-lg p-2 transition-colors ${
+                        className={`rounded-xl p-2 transition-colors ${
                           isDark
                             ? "text-slate-300 hover:bg-rose-500/15 hover:text-rose-400"
                             : "text-slate-600 hover:bg-rose-50 hover:text-rose-600"
                         }`}
                         aria-label={`Delete ${coupon.code}`}
+                        title="Delete coupon"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>

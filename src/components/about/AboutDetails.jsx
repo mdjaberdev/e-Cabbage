@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
-import axios from "axios";
 import { Link } from "react-router-dom";
 import Container from "../common/Container";
 import Images from "../common/Images";
+import { getProducts, initDashboardData } from "../../utils/dashboardStorage";
 
 const PRODUCE_KEYWORDS = [
   "apple",
@@ -21,27 +21,32 @@ const AboutDetails = () => {
 
   useEffect(() => {
     let isMounted = true;
-    const getProducts = async () => {
+    const applyFeatured = () => {
+      if (!isMounted) return;
+      const groceries = getProducts();
+      const produce = groceries.filter((item) =>
+        PRODUCE_KEYWORDS.some((kw) =>
+          (item.title || "").toLowerCase().includes(kw),
+        ),
+      );
+      const list = produce.length >= 3 ? produce : groceries;
+      setFeaturedItems(list.slice(0, 3));
+    };
+
+    const loadProducts = async () => {
       try {
-        const { data } = await axios.get(
-          "https://dummyjson.com/products/category/groceries"
-        );
-        if (!isMounted) return;
-
-        const groceries = data.products || [];
-        const produce = groceries.filter((item) =>
-          PRODUCE_KEYWORDS.some((kw) => item.title.toLowerCase().includes(kw))
-        );
-
-        const list = produce.length >= 3 ? produce : groceries;
-        setFeaturedItems(list.slice(0, 3));
+        await initDashboardData();
+        applyFeatured();
       } catch (error) {
-        console.error("Error fetching about page products:", error);
+        console.error("Error loading about page products:", error);
       }
     };
-    getProducts();
+
+    loadProducts();
+    window.addEventListener("cabbage:storage-updated", applyFeatured);
     return () => {
       isMounted = false;
+      window.removeEventListener("cabbage:storage-updated", applyFeatured);
     };
   }, []);
 

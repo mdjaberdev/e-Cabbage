@@ -7,7 +7,7 @@ import {
   MdCheckCircle,
   MdShoppingCart,
 } from "react-icons/md";
-import axios from "axios";
+import { getProducts, initDashboardData } from "../../utils/dashboardStorage";
 
 import trustOne from "/src/assets/trustOne.png";
 import trustTwo from "/src/assets/trustTwo.png";
@@ -31,20 +31,26 @@ const Banner = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const fetchBannerProducts = async () => {
+    let active = true;
+    const loadBannerProducts = async () => {
       try {
-        const { data } = await axios.get(
-          "https://dummyjson.com/products/category/groceries",
-        );
-        if (data && Array.isArray(data.products)) {
-          setSliderProducts(data.products);
-        }
+        await initDashboardData();
+        if (active) setSliderProducts(getProducts());
       } catch (error) {
-        console.error("Error fetching banner products:", error);
+        console.error("Error loading banner products:", error);
       }
     };
 
-    fetchBannerProducts();
+    const syncProducts = () => {
+      if (active) setSliderProducts(getProducts());
+    };
+
+    loadBannerProducts();
+    window.addEventListener("cabbage:storage-updated", syncProducts);
+    return () => {
+      active = false;
+      window.removeEventListener("cabbage:storage-updated", syncProducts);
+    };
   }, []);
 
 

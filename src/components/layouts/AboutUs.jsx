@@ -1,47 +1,56 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
 import { Link } from "react-router-dom";
 import Container from "../common/Container";
 import Images from "../common/Images";
+import { getProducts, initDashboardData } from "../../utils/dashboardStorage";
 
 const AboutUs = () => {
   const [products, setProducts] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
 
   useEffect(() => {
-    const getProducts = async () => {
+    let active = true;
+    const applyProduceFilter = (allProducts) => {
+      const produceKeywords = [
+        "apple",
+        "cucumber",
+        "pepper",
+        "kiwi",
+        "lemon",
+        "mulberry",
+        "onion",
+        "potato",
+        "strawberry",
+      ];
+
+      const veggieProducts = allProducts.filter((item) =>
+        produceKeywords.some((keyword) =>
+          (item.title || "").toLowerCase().includes(keyword),
+        ),
+      );
+
+      setProducts(veggieProducts.length > 0 ? veggieProducts : allProducts);
+    };
+
+    const loadProducts = async () => {
       try {
-        // Fetch specifically from the groceries category
-        const { data } = await axios.get(
-          "https://dummyjson.com/products/category/groceries",
-        );
-
-        // Filter to keep only fresh produce / vegetables & fruits
-        const produceKeywords = [
-          "apple",
-          "cucumber",
-          "pepper",
-          "kiwi",
-          "lemon",
-          "mulberry",
-          "onion",
-          "potato",
-          "strawberry",
-        ];
-
-        const veggieProducts = data.products.filter((item) =>
-          produceKeywords.some((keyword) =>
-            item.title.toLowerCase().includes(keyword),
-          ),
-        );
-
-        setProducts(veggieProducts.length > 0 ? veggieProducts : data.products);
+        await initDashboardData();
+        if (active) applyProduceFilter(getProducts());
       } catch (error) {
-        console.error("Error fetching products for about section:", error);
+        console.error("Error loading products for about section:", error);
       }
     };
 
-    getProducts();
+    const syncProducts = () => {
+      if (active) applyProduceFilter(getProducts());
+    };
+
+    loadProducts();
+    window.addEventListener("cabbage:storage-updated", syncProducts);
+    return () => {
+      active = false;
+      window.removeEventListener("cabbage:storage-updated", syncProducts);
+    };
   }, []);
 
   useEffect(() => {

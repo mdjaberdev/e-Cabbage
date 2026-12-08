@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { Link } from "react-router-dom";
-import axios from "axios";
 import { FaStar } from "react-icons/fa6";
 import { LuRefreshCw } from "react-icons/lu";
+import { getProducts, initDashboardData } from "../../utils/dashboardStorage";
 
 import Container from "../common/Container";
 import Images from "../common/Images";
@@ -17,7 +17,6 @@ import Fac6 from "/src/assets/productsFacilitiesSix.png";
 // ================= Config =================
 const STORAGE_KEY = "facility_product";
 const REFRESH_AFTER_MS = 10 * 60 * 1000; // 10 minute
-const API_URL = "https://dummyjson.com/products/category/groceries";
 
 const animationStyles = `
   @keyframes facFadeUp {
@@ -143,20 +142,19 @@ const ProductsFacilities = () => {
       if (showLoader) setIsLoading(true);
       setError(false);
 
-      const { data } = await axios.get(API_URL, {
-        signal: controller.signal,
-      });
-      const products = Array.isArray(data?.products) ? data.products : [];
+      await initDashboardData();
+      if (controller.signal.aborted) return;
+      const products = getProducts();
       if (products.length === 0) {
-        throw new Error("No products returned from API");
+        throw new Error("No products available in storage");
       }
 
       const selected = products[Math.floor(Math.random() * products.length)];
       setProduct(selected);
       saveProduct(selected);
     } catch (err) {
-      if (axios.isCancel(err) || err?.name === "CanceledError") return;
-      console.error("Failed to fetch facility product:", err?.message || err);
+      if (err?.name === "AbortError") return;
+      console.error("Failed to load facility product:", err?.message || err);
       setError(true);
     } finally {
       if (!controller.signal.aborted) {

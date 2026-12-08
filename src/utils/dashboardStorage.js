@@ -179,27 +179,39 @@ const seedIfEmpty = (key, seedData) => {
   return readCollection(key);
 };
 
+let initPromise = null;
+
 export const initDashboardStorage = async () => {
-  let products = [];
-  const rawProducts = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
+  if (initPromise) return initPromise;
 
-  if (isEmptyStoredValue(rawProducts)) {
-    const response = await fetch(DUMMYJSON_GROCERIES_URL);
-    if (!response.ok) {
-      throw new Error(`Failed to fetch groceries (${response.status})`);
+  initPromise = (async () => {
+    let products = [];
+    const rawProducts = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
+
+    if (isEmptyStoredValue(rawProducts)) {
+      const response = await fetch(DUMMYJSON_GROCERIES_URL);
+      if (!response.ok) {
+        throw new Error(`Failed to fetch groceries (${response.status})`);
+      }
+      const data = await response.json();
+      products = Array.isArray(data?.products) ? data.products : [];
+      writeCollection(STORAGE_KEYS.PRODUCTS, products);
+    } else {
+      products = readCollection(STORAGE_KEYS.PRODUCTS);
     }
-    const data = await response.json();
-    products = Array.isArray(data?.products) ? data.products : [];
-    writeCollection(STORAGE_KEYS.PRODUCTS, products);
-  } else {
-    products = readCollection(STORAGE_KEYS.PRODUCTS);
-  }
 
-  const orders = seedIfEmpty(STORAGE_KEYS.ORDERS, SEED_ORDERS);
-  const coupons = seedIfEmpty(STORAGE_KEYS.COUPONS, SEED_COUPONS);
+    const orders = seedIfEmpty(STORAGE_KEYS.ORDERS, SEED_ORDERS);
+    const coupons = seedIfEmpty(STORAGE_KEYS.COUPONS, SEED_COUPONS);
 
-  return { products, orders, coupons };
+    return { products, orders, coupons };
+  })().finally(() => {
+    initPromise = null;
+  });
+
+  return initPromise;
 };
+
+export const initDashboardData = initDashboardStorage;
 
 export const getProducts = () => readCollection(STORAGE_KEYS.PRODUCTS);
 export const getProductById = (id) => getById(STORAGE_KEYS.PRODUCTS, id);

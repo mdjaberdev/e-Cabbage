@@ -1,7 +1,7 @@
 import React, { useEffect } from "react";
-import axios from "axios";
 import Products from "../common/Products";
 import Badge from "../common/Badge";
+import { getProducts, initDashboardData } from "../../utils/dashboardStorage";
 
 const ProductGrid = ({
   setAllProducts,
@@ -14,22 +14,35 @@ const ProductGrid = ({
   perPage,
 }) => {
   useEffect(() => {
-    const fetchProducts = async () => {
+    let active = true;
+    const loadProducts = async () => {
       try {
         setLoading(true);
-        const { data } = await axios.get(
-        "https://dummyjson.com/products/category/groceries"
-        );
-        const productsData = data.products || [];
+        await initDashboardData();
+        if (!active) return;
+        const productsData = getProducts();
         setAllProducts(productsData);
         setFilteredProducts(productsData);
       } catch (error) {
-        console.error("Error fetching shop products:", error);
+        console.error("Error loading shop products:", error);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
-    fetchProducts();
+
+    const syncFromStorage = () => {
+      if (!active) return;
+      const productsData = getProducts();
+      setAllProducts(productsData);
+      setFilteredProducts(productsData);
+    };
+
+    loadProducts();
+    window.addEventListener("cabbage:storage-updated", syncFromStorage);
+    return () => {
+      active = false;
+      window.removeEventListener("cabbage:storage-updated", syncFromStorage);
+    };
   }, [setAllProducts, setFilteredProducts, setLoading]);
 
   const indexOfLastItem = currentPage * perPage;

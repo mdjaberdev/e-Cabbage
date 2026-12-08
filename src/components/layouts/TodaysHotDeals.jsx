@@ -5,6 +5,7 @@ import { LuShoppingCart, LuCheck } from "react-icons/lu";
 
 import Container from "../common/Container";
 import { useCart } from "../../context/CartContext";
+import { getProducts, initDashboardData } from "../../utils/dashboardStorage";
 
 const animationStyles = `
   @keyframes dealFadeIn {
@@ -116,39 +117,46 @@ const TodaysHotDeals = () => {
 
   const { cartItems, addToCart } = useCart();
 
-  // Products fetch
+  // Products load
   useEffect(() => {
     let cancelled = false;
 
-    fetch("https://dummyjson.com/products?limit=10")
-      .then((res) => res.json())
-      .then((data) => {
+    const mapDeals = (list) =>
+      list.slice(0, 7).map((item) => ({
+        id: item.id,
+        title: item.title,
+        description: item.description,
+        price: item.price,
+        rating: item.rating,
+        category: item.category,
+        stock: item.stock,
+        discountPercentage: item.discountPercentage,
+        thumbnail: item.thumbnail || item.images?.[0],
+      }));
+
+    initDashboardData()
+      .then(() => {
         if (cancelled) return;
-        if (data?.products?.length > 0) {
-          setHotProducts(
-            data.products.slice(0, 7).map((item) => ({
-              id: item.id,
-              title: item.title,
-              description: item.description,
-              price: item.price,
-              rating: item.rating,
-              category: item.category,
-              stock: item.stock,
-              discountPercentage: item.discountPercentage,
-              thumbnail: item.thumbnail || item.images?.[0],
-            })),
-          );
+        const stored = getProducts();
+        if (stored.length > 0) {
+          setHotProducts(mapDeals(stored));
         }
       })
       .catch((err) => {
-        console.error("API Fetch Error:", err);
+        console.error("Storage Load Error:", err);
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
 
+    const syncDeals = () => {
+      if (!cancelled) setHotProducts(mapDeals(getProducts()));
+    };
+
+    window.addEventListener("cabbage:storage-updated", syncDeals);
     return () => {
       cancelled = true;
+      window.removeEventListener("cabbage:storage-updated", syncDeals);
     };
   }, []);
 

@@ -9,6 +9,11 @@ import {
 } from "react-icons/fa";
 import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../../context/CartContext";
+import {
+  addOrder,
+  getProductById,
+  updateProduct,
+} from "../../utils/dashboardStorage";
 
 const Checkout = () => {
   const { cartItems, clearCart, setCartItems } = useCart();
@@ -108,6 +113,44 @@ const Checkout = () => {
         "myOrders",
         JSON.stringify([...existingOrders, orderData]),
       );
+
+      const normalizedItems = cartItems.map((item) => {
+        const rawPrice = item.productPrice ?? item.price ?? 0;
+        const unitPrice =
+          typeof rawPrice === "string"
+            ? parseFloat(rawPrice.replace(/[^0-9.]/g, "")) || 0
+            : Number(rawPrice) || 0;
+        return {
+          productId: item.id,
+          title: item.productTitle || item.title || "Item",
+          quantity: Number(item.quantity || 1),
+          price: unitPrice,
+        };
+      });
+
+      addOrder({
+        id: orderData.orderId,
+        customerName:
+          `${formData.firstName} ${formData.lastName}`.trim() || "Customer",
+        customerEmail: formData.email,
+        items: normalizedItems,
+        total: grandTotal,
+        status: "Pending",
+        paymentMethod: formData.paymentMethod.toUpperCase(),
+        createdAt: new Date().toISOString(),
+      });
+
+      cartItems.forEach((item) => {
+        const existingProduct = getProductById(item.id);
+        if (existingProduct) {
+          const nextStock = Math.max(
+            0,
+            Number(existingProduct.stock ?? 0) - Number(item.quantity || 1),
+          );
+          updateProduct(existingProduct.id, { stock: nextStock });
+        }
+      });
+      window.dispatchEvent(new Event("cabbage:storage-updated"));
 
       setPlacedOrderSummary(orderData);
       setIsLoading(false);
