@@ -7,6 +7,11 @@ import FloatingCart from "./components/common/FloatingCart";
 import { SearchProvider } from "./context/SearchContext";
 import { WishlistProvider } from "./context/WishlistContext";
 import Loading from "./components/common/Loading";
+import DashboardLayout from "./components/pages/DashboardLayout";
+import Orders from "./components/pages/dashboard/Orders";
+import Coupons from "./components/pages/dashboard/Coupons";
+import Products from "./components/pages/dashboard/Products";
+import Overview from "./components/pages/dashboard/Overview";
 const Home = lazy(() => import("./components/pages/Home"));
 const About = lazy(() => import("./components/pages/About"));
 const Shop = lazy(() => import("./components/pages/Shop"));
@@ -21,6 +26,11 @@ const ProductDetails = lazy(() => import("./components/pages/ProductDetails"));
 const Wishlist = lazy(() => import("./components/pages/Wishlist"));
 const Error = lazy(() => import("./components/pages/Error"));
 const TrackOrder = lazy(() => import("./components/pages/TrackOrder"));
+// const DashboardLayout = lazy(() => import("./components/dashboard/DashboardLayout"));
+// const Overview = lazy(() => import("./pages/dashboard/Overview"));
+// const Products = lazy(() => import("./pages/dashboard/Products"));
+// const Orders = lazy(() => import("./pages/dashboard/Orders"));
+// const Coupons = lazy(() => import("./pages/dashboard/Coupons"));
 
 function App() {
   return (
@@ -43,6 +53,12 @@ function App() {
               <Route path="/product/:id" element={<ProductDetails />} />
               <Route path="/wishlist" element={<Wishlist />} />
               <Route path="/track-order" element={<TrackOrder />} />
+            </Route>
+            <Route path="/dashboard" element={<DashboardLayout />}>
+              <Route index element={<Overview />} />
+              <Route path="products" element={<Products />} />
+              <Route path="orders" element={<Orders />} />
+              <Route path="coupons" element={<Coupons />} />
             </Route>
             <Route path="*" element={<Error />} />
           </Routes>
