@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router-dom";
+import { Route, Routes, useLocation } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import "./App.css";
 
@@ -8,10 +8,11 @@ import { SearchProvider } from "./context/SearchContext";
 import { WishlistProvider } from "./context/WishlistContext";
 import Loading from "./components/common/Loading";
 import DashboardLayout from "./components/pages/DashboardLayout";
+import Overview from "./components/pages/dashboard/Overview";
+import DashboardProducts from "./components/pages/dashboard/Products";
 import Orders from "./components/pages/dashboard/Orders";
 import Coupons from "./components/pages/dashboard/Coupons";
-import Products from "./components/pages/dashboard/Products";
-import Overview from "./components/pages/dashboard/Overview";
+
 const Home = lazy(() => import("./components/pages/Home"));
 const About = lazy(() => import("./components/pages/About"));
 const Shop = lazy(() => import("./components/pages/Shop"));
@@ -26,17 +27,15 @@ const ProductDetails = lazy(() => import("./components/pages/ProductDetails"));
 const Wishlist = lazy(() => import("./components/pages/Wishlist"));
 const Error = lazy(() => import("./components/pages/Error"));
 const TrackOrder = lazy(() => import("./components/pages/TrackOrder"));
-// const DashboardLayout = lazy(() => import("./components/dashboard/DashboardLayout"));
-// const Overview = lazy(() => import("./pages/dashboard/Overview"));
-// const Products = lazy(() => import("./pages/dashboard/Products"));
-// const Orders = lazy(() => import("./pages/dashboard/Orders"));
-// const Coupons = lazy(() => import("./pages/dashboard/Coupons"));
 
 function App() {
+  const { pathname } = useLocation();
+  const isDashboard = pathname.startsWith("/dashboard");
+
   return (
     <SearchProvider>
       <WishlistProvider>
-        <FloatingCart />
+        {!isDashboard && <FloatingCart />}
         <Suspense fallback={<Loading />}>
           <Routes>
             <Route path="/" element={<RootLayout />}>
@@ -56,7 +55,7 @@ function App() {
             </Route>
             <Route path="/dashboard" element={<DashboardLayout />}>
               <Route index element={<Overview />} />
-              <Route path="products" element={<Products />} />
+              <Route path="products" element={<DashboardProducts />} />
               <Route path="orders" element={<Orders />} />
               <Route path="coupons" element={<Coupons />} />
             </Route>
