@@ -43,9 +43,17 @@ const Checkout = () => {
   const [couponInput, setCouponInput] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [couponError, setCouponError] = useState("");
+  const [availableCoupons, setAvailableCoupons] = useState(() => getCoupons());
 
   useEffect(() => {
-    initDashboardStorage().catch(() => {});
+    const syncCoupons = () => setAvailableCoupons(getCoupons());
+    initDashboardStorage().then(syncCoupons).catch(() => {});
+    window.addEventListener("cabbage:storage-updated", syncCoupons);
+    window.addEventListener("storage", syncCoupons);
+    return () => {
+      window.removeEventListener("cabbage:storage-updated", syncCoupons);
+      window.removeEventListener("storage", syncCoupons);
+    };
   }, []);
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -103,8 +111,17 @@ const Checkout = () => {
 
   const grandTotal = Math.max(0, subtotal - discountAmount + shippingCost);
 
-  const handleApplyCoupon = () => {
-    const code = couponInput.trim().toUpperCase();
+  const activeCoupons = availableCoupons.filter((c) => {
+    if (!c.isActive) return false;
+    if (!c.expiresAt) return true;
+    const expiry = new Date(`${c.expiresAt}T23:59:59`);
+    return Number.isNaN(expiry.getTime()) || expiry >= new Date();
+  });
+
+  const handleApplyCoupon = (codeOverride) => {
+    const rawCode =
+      typeof codeOverride === "string" ? codeOverride : couponInput;
+    const code = rawCode.trim().toUpperCase();
     setCouponError("");
 
     if (!code) {
@@ -563,6 +580,43 @@ const Checkout = () => {
                     <p className="text-[11px] text-[#80B500] font-semibold mt-1.5">
                       Coupon {appliedCoupon.code} applied!
                     </p>
+                  )}
+
+                  {activeCoupons.length > 0 && (
+                    <div className="mt-2.5">
+                      <p className="text-[11px] font-semibold text-gray-500 mb-1.5">
+                        Available Coupons (Click to apply):
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {activeCoupons.map((coupon) => {
+                          const isSelected =
+                            appliedCoupon?.code === coupon.code;
+                          const label =
+                            coupon.discountType === "percentage"
+                              ? `${coupon.discountValue}% OFF`
+                              : `$${coupon.discountValue} OFF`;
+                          const minAmt = Number(coupon.minOrderAmount || 0);
+                          return (
+                            <button
+                              key={coupon.id}
+                              type="button"
+                              onClick={() => handleApplyCoupon(coupon.code)}
+                              className={`text-[11px] px-2.5 py-1 rounded-md border transition-colors cursor-pointer text-left ${
+                                isSelected
+                                  ? "border-[#80B500] bg-[#80B500]/10 text-[#5c8200] font-bold"
+                                  : "border-dashed border-gray-300 bg-gray-50 hover:border-[#80B500] hover:bg-green-50/40 text-gray-700"
+                              }`}
+                            >
+                              <span className="font-mono font-bold">
+                                {coupon.code}
+                              </span>{" "}
+                              · {label}
+                              {minAmt > 0 ? ` (Min $${minAmt})` : ""}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
                   )}
                 </div>
 

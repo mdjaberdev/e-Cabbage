@@ -7,20 +7,49 @@ import { Link } from "react-router-dom";
 import { FaHeart, FaTruckFast } from "react-icons/fa6"; // 🔹 ট্র্যাকিংয়ের জন্য FaTruckFast ইমপোর্ট করা হলো
 import { useWishlist } from "../../hooks/useWishlist";
 import { getCurrentUser, USER_AUTH_EVENT } from "../../utils/userAuth";
+import { getCoupons, initDashboardStorage } from "../../utils/dashboardStorage";
 
 const HeaderTop = () => {
   const { wishlistItems } = useWishlist();
   const [currentUser, setCurrentUser] = useState(() => getCurrentUser());
+  const [coupons, setCoupons] = useState(() => getCoupons());
 
   useEffect(() => {
     const syncUser = () => setCurrentUser(getCurrentUser());
+    const syncCoupons = () => setCoupons(getCoupons());
+
+    initDashboardStorage().then(syncCoupons).catch(() => {});
+
     window.addEventListener(USER_AUTH_EVENT, syncUser);
+    window.addEventListener("cabbage:storage-updated", syncCoupons);
     window.addEventListener("storage", syncUser);
+    window.addEventListener("storage", syncCoupons);
     return () => {
       window.removeEventListener(USER_AUTH_EVENT, syncUser);
+      window.removeEventListener("cabbage:storage-updated", syncCoupons);
       window.removeEventListener("storage", syncUser);
+      window.removeEventListener("storage", syncCoupons);
     };
   }, []);
+
+  const promoOffers = coupons
+    .filter((c) => {
+      if (!c.isActive) return false;
+      if (!c.expiresAt) return true;
+      const expiry = new Date(`${c.expiresAt}T23:59:59`);
+      return Number.isNaN(expiry.getTime()) || expiry >= new Date();
+    })
+    .map((c) => {
+      const discount =
+        c.discountType === "percentage"
+          ? `${c.discountValue}% OFF`
+          : `$${c.discountValue} OFF`;
+      const minText =
+        Number(c.minOrderAmount || 0) > 0
+          ? ` on $${c.minOrderAmount}+ orders`
+          : "";
+      return `Use code ${c.code} for ${discount}${minText}`;
+    });
 
   return (
     <div className="bg-[#0A472E] py-3 lg:py-4">
@@ -33,7 +62,11 @@ const HeaderTop = () => {
               +1 8008339780
             </p>
 
-            <marquee className="hidden sm:block">Welcome to Cabbage!</marquee>
+            <marquee className="hidden sm:block">
+              {promoOffers.length > 0
+                ? `Welcome to Cabbage! | ${promoOffers.join("  •  ")}`
+                : "Welcome to Cabbage!"}
+            </marquee>
           </div>
 
           {/* Right Side */}
