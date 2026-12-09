@@ -4,6 +4,7 @@ import Container from "../common/Container";
 import Button from "../common/Button";
 import { Link, useNavigate } from "react-router-dom";
 import { loginAdmin } from "../../utils/adminAuth";
+import { loginUser } from "../../utils/userAuth";
 
 const Loging = () => {
   const navigate = useNavigate();
@@ -15,13 +16,19 @@ const Loging = () => {
     e.preventDefault();
     setError("");
 
-    const result = loginAdmin({ email, password });
-    if (result.ok) {
+    const adminResult = loginAdmin({ email, password });
+    if (adminResult.ok) {
       navigate("/dashboard", { replace: true });
       return;
     }
 
-    setError(result.error);
+    const userResult = loginUser({ email, password });
+    if (userResult.ok) {
+      navigate("/profile", { replace: true });
+      return;
+    }
+
+    setError(userResult.error);
   };
   return (
     <section className="overflow-hidden">

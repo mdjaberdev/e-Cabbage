@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Container from "../common/Container";
 import { FaRegUser } from "react-icons/fa";
 import Images from "../common/Images";
@@ -6,9 +6,21 @@ import topLogo from "/src/assets/topLogo.png";
 import { Link } from "react-router-dom";
 import { FaHeart, FaTruckFast } from "react-icons/fa6"; // 🔹 ট্র্যাকিংয়ের জন্য FaTruckFast ইমপোর্ট করা হলো
 import { useWishlist } from "../../hooks/useWishlist";
+import { getCurrentUser, USER_AUTH_EVENT } from "../../utils/userAuth";
 
 const HeaderTop = () => {
   const { wishlistItems } = useWishlist();
+  const [currentUser, setCurrentUser] = useState(() => getCurrentUser());
+
+  useEffect(() => {
+    const syncUser = () => setCurrentUser(getCurrentUser());
+    window.addEventListener(USER_AUTH_EVENT, syncUser);
+    window.addEventListener("storage", syncUser);
+    return () => {
+      window.removeEventListener(USER_AUTH_EVENT, syncUser);
+      window.removeEventListener("storage", syncUser);
+    };
+  }, []);
 
   return (
     <div className="bg-[#0A472E] py-3 lg:py-4">
@@ -36,10 +48,16 @@ const HeaderTop = () => {
             </Link>
 
             <Link
-              to={"/login"}
-              className="hover:text-[#80B500] transition-colors"
+              to={currentUser ? "/profile" : "/login"}
+              title={currentUser ? `${currentUser.firstName} (Profile)` : "Login"}
+              className="flex items-center gap-1.5 hover:text-[#80B500] transition-colors"
             >
               <FaRegUser />
+              {currentUser && (
+                <span className="hidden sm:inline text-xs font-semibold">
+                  {currentUser.firstName}
+                </span>
+              )}
             </Link>
 
             <Link

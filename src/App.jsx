@@ -23,6 +23,7 @@ const Blog = lazy(() => import("./components/pages/Blog"));
 const Contacts = lazy(() => import("./components/pages/Contacts"));
 const Loging = lazy(() => import("./components/pages/Loging"));
 const Register = lazy(() => import("./components/pages/Register"));
+const Profile = lazy(() => import("./components/pages/Profile"));
 const Cart = lazy(() => import("./components/pages/Cart"));
 const Checkout = lazy(() => import("./components/pages/Checkout"));
 const ProductDetails = lazy(() => import("./components/pages/ProductDetails"));
@@ -49,6 +50,7 @@ function App() {
               <Route path="/contact" element={<Contacts />} />
               <Route path="/login" element={<Loging />} />
               <Route path="/register" element={<Register />} />
+              <Route path="/profile" element={<Profile />} />
               <Route path="/cart" element={<Cart />} />
               <Route path="/checkout" element={<Checkout />} />
               <Route path="/product/:id" element={<ProductDetails />} />
