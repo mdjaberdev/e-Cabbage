@@ -80,6 +80,7 @@ export function registerUser({
     lastName: trimmedLast,
     phone: trimmedPhone,
     address: "",
+    addresses: [],
     createdAt: new Date().toISOString(),
   };
 
@@ -184,6 +185,88 @@ export function updateUserProfile({
     return { ok: true, user: updatedSafeUser };
   } catch {
     return { ok: false, error: "Unable to update profile." };
+  }
+}
+
+export function saveUserAddresses(addresses) {
+  const current = getCurrentUser();
+  if (!current) {
+    return { ok: false, error: "Please log in first." };
+  }
+
+  const normalized = Array.isArray(addresses) ? addresses : [];
+  const defaultAddr =
+    normalized.find((item) => item.isDefault) || normalized[0] || null;
+  const summary = defaultAddr
+    ? [defaultAddr.street, defaultAddr.city, defaultAddr.postalCode]
+        .filter(Boolean)
+        .join(", ")
+    : "";
+
+  const users = getUsers();
+  let updatedSafeUser = null;
+  const updatedUsers = users.map((u) => {
+    if (u.id !== current.id) return u;
+    const nextUser = {
+      ...u,
+      addresses: normalized,
+      address: summary,
+      updatedAt: new Date().toISOString(),
+    };
+    updatedSafeUser = sanitizeUser(nextUser);
+    return nextUser;
+  });
+
+  if (!updatedSafeUser) {
+    return { ok: false, error: "User record not found." };
+  }
+
+  try {
+    saveUsers(updatedUsers);
+    localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(updatedSafeUser));
+    notifyUserAuthChange();
+    return { ok: true, user: updatedSafeUser };
+  } catch {
+    return { ok: false, error: "Unable to save addresses." };
+  }
+}
+
+export function changeUserPassword({ currentPassword, newPassword }) {
+  const current = getCurrentUser();
+  if (!current) {
+    return { ok: false, error: "Please log in first." };
+  }
+
+  const users = getUsers();
+  const targetUser = users.find((u) => u.id === current.id);
+  if (!targetUser) {
+    return { ok: false, error: "User record not found." };
+  }
+
+  if (targetUser.password !== currentPassword) {
+    return { ok: false, error: "Current password is incorrect." };
+  }
+
+  const hasValidPassword =
+    /@/.test(newPassword) && /[a-zA-Z]/.test(newPassword) && /\d/.test(newPassword);
+  if (!hasValidPassword) {
+    return {
+      ok: false,
+      error: "New password must contain @, a letter, and a number.",
+    };
+  }
+
+  const updatedUsers = users.map((u) =>
+    u.id === current.id
+      ? { ...u, password: newPassword, updatedAt: new Date().toISOString() }
+      : u,
+  );
+
+  try {
+    saveUsers(updatedUsers);
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "Unable to update password." };
   }
 }
 
