@@ -12,6 +12,7 @@ import Overview from "./components/pages/dashboard/Overview";
 import DashboardProducts from "./components/pages/dashboard/Products";
 import Orders from "./components/pages/dashboard/Orders";
 import Coupons from "./components/pages/dashboard/Coupons";
+import Customers from "./components/pages/dashboard/Customers";
 import DashboardLogin from "./components/pages/dashboard/DashboardLogin";
 import ProtectedDashboardRoute from "./components/pages/dashboard/ProtectedDashboardRoute";
 
@@ -64,6 +65,7 @@ function App() {
                 <Route path="products" element={<DashboardProducts />} />
                 <Route path="orders" element={<Orders />} />
                 <Route path="coupons" element={<Coupons />} />
+                <Route path="customers" element={<Customers />} />
               </Route>
             </Route>
             <Route path="*" element={<Error />} />

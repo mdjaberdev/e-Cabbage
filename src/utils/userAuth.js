@@ -28,6 +28,10 @@ function sanitizeUser(user) {
   return safeUser;
 }
 
+export function getRegisteredUsers() {
+  return getUsers().map(sanitizeUser);
+}
+
 export function getCurrentUser() {
   try {
     const raw = localStorage.getItem(CURRENT_USER_KEY);

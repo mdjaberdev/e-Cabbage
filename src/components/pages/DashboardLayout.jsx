@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   Download,
   LayoutDashboard,
   Leaf,
+  LogOut,
   Menu,
   Moon,
   Package,
@@ -14,6 +15,7 @@ import {
   Store,
   Sun,
   TicketPercent,
+  Users,
   X,
 } from "lucide-react";
 import {
@@ -21,6 +23,7 @@ import {
   initDashboardStorage,
   resetDummyData,
 } from "../../utils/dashboardStorage";
+import { logoutAdmin } from "../../utils/adminAuth";
 
 const THEME_STORAGE_KEY = "cabbage_dashboard_theme";
 
@@ -50,10 +53,22 @@ const NAV_ITEMS = [
     to: "/dashboard/coupons",
     icon: TicketPercent,
   },
+  {
+    label: "Customers",
+    description: "Registered users",
+    to: "/dashboard/customers",
+    icon: Users,
+  },
 ];
 
 export default function DashboardLayout({ children }) {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logoutAdmin();
+    navigate("/dashboard/login", { replace: true });
+  };
 
   const [isDark, setIsDark] = useState(() => {
     try {
@@ -250,7 +265,7 @@ export default function DashboardLayout({ children }) {
   );
 
   const renderStoreFooterLink = (collapsed = false, closeMobile = false) => (
-    <div className="border-t border-inherit p-3">
+    <div className="space-y-2 border-t border-inherit p-3">
       <NavLink
         to="/"
         onClick={() => {
@@ -268,6 +283,24 @@ export default function DashboardLayout({ children }) {
         <Store className="h-4 w-4 shrink-0 text-emerald-500" />
         {!collapsed && <span className="truncate">Back to Storefront</span>}
       </NavLink>
+      <button
+        type="button"
+        onClick={() => {
+          if (closeMobile) setIsMobileOpen(false);
+          handleLogout();
+        }}
+        title={collapsed ? "Logout" : undefined}
+        className={`flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+          collapsed ? "justify-center" : ""
+        } ${
+          isDark
+            ? "text-rose-300 hover:bg-rose-500/15 hover:text-rose-200"
+            : "text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+        }`}
+      >
+        <LogOut className="h-4 w-4 shrink-0" />
+        {!collapsed && <span className="truncate">Logout</span>}
+      </button>
     </div>
   );
 

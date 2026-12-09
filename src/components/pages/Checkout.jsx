@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Container from "../common/Container";
 import {
   FaAngleRight,
@@ -11,7 +11,10 @@ import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../../hooks/useCart";
 import {
   addOrder,
+  getCoupons,
   getProductById,
+  initDashboardStorage,
+  updateCoupon,
   updateProduct,
 } from "../../utils/dashboardStorage";
 
@@ -37,6 +40,13 @@ const Checkout = () => {
   const [placedOrderSummary, setPlacedOrderSummary] = useState(null);
   const [copiedNumber, setCopiedNumber] = useState("");
   const [isOrderIdCopied, setIsOrderIdCopied] = useState(false);
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [couponError, setCouponError] = useState("");
+
+  useEffect(() => {
+    initDashboardStorage().catch(() => {});
+  }, []);
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
@@ -74,7 +84,77 @@ const Checkout = () => {
   };
 
   const shippingCost = getShippingCost(formData.city);
-  const grandTotal = subtotal + shippingCost;
+
+  const isCouponEligible =
+    appliedCoupon &&
+    subtotal >= Number(appliedCoupon.minOrderAmount || 0);
+
+  const discountAmount = isCouponEligible
+    ? Math.min(
+        subtotal,
+        Number(
+          (appliedCoupon.discountType === "percentage"
+            ? (subtotal * Number(appliedCoupon.discountValue || 0)) / 100
+            : Number(appliedCoupon.discountValue || 0)
+          ).toFixed(2),
+        ),
+      )
+    : 0;
+
+  const grandTotal = Math.max(0, subtotal - discountAmount + shippingCost);
+
+  const handleApplyCoupon = () => {
+    const code = couponInput.trim().toUpperCase();
+    setCouponError("");
+
+    if (!code) {
+      setCouponError("Please enter a coupon code.");
+      return;
+    }
+
+    const matched = getCoupons().find(
+      (c) => (c.code || "").trim().toUpperCase() === code,
+    );
+
+    if (!matched) {
+      setAppliedCoupon(null);
+      setCouponError("Invalid coupon code.");
+      return;
+    }
+
+    if (!matched.isActive) {
+      setAppliedCoupon(null);
+      setCouponError("This coupon is currently inactive.");
+      return;
+    }
+
+    if (matched.expiresAt) {
+      const expiry = new Date(`${matched.expiresAt}T23:59:59`);
+      if (!Number.isNaN(expiry.getTime()) && expiry < new Date()) {
+        setAppliedCoupon(null);
+        setCouponError("This coupon has expired.");
+        return;
+      }
+    }
+
+    const minOrder = Number(matched.minOrderAmount || 0);
+    if (subtotal < minOrder) {
+      setAppliedCoupon(null);
+      setCouponError(
+        `Minimum order of $${minOrder.toFixed(2)} required for this coupon.`,
+      );
+      return;
+    }
+
+    setAppliedCoupon(matched);
+    setCouponInput(matched.code);
+  };
+
+  const handleRemoveCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponInput("");
+    setCouponError("");
+  };
 
   const handleOrderSubmit = (e) => {
     e.preventDefault();
@@ -103,6 +183,8 @@ const Checkout = () => {
         customer: { ...formData },
         items: [...cartItems],
         subtotal: subtotal,
+        discount: discountAmount,
+        couponCode: isCouponEligible ? appliedCoupon.code : null,
         shippingFee: shippingCost,
         totalAmount: grandTotal,
         date: new Date().toLocaleDateString(),
@@ -134,11 +216,19 @@ const Checkout = () => {
           `${formData.firstName} ${formData.lastName}`.trim() || "Customer",
         customerEmail: formData.email,
         items: normalizedItems,
+        discount: discountAmount,
+        couponCode: isCouponEligible ? appliedCoupon.code : null,
         total: grandTotal,
         status: "Pending",
         paymentMethod: formData.paymentMethod.toUpperCase(),
         createdAt: new Date().toISOString(),
       });
+
+      if (isCouponEligible) {
+        updateCoupon(appliedCoupon.id, {
+          usageCount: Number(appliedCoupon.usageCount || 0) + 1,
+        });
+      }
 
       cartItems.forEach((item) => {
         const existingProduct = getProductById(item.id);
@@ -428,12 +518,71 @@ const Checkout = () => {
                   )}
                 </div>
 
+                {/* Coupon Code */}
+                <div className="border-t border-gray-100 pt-3 mb-3">
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={couponInput}
+                      onChange={(e) => setCouponInput(e.target.value)}
+                      placeholder="Coupon code (e.g. CABBAGE10)"
+                      disabled={Boolean(appliedCoupon)}
+                      className="w-full border border-gray-200 rounded-md px-2.5 py-1.5 text-xs uppercase focus:outline-none focus:border-[#80B500] disabled:bg-gray-100"
+                    />
+                    {appliedCoupon ? (
+                      <button
+                        type="button"
+                        onClick={handleRemoveCoupon}
+                        className="px-3 py-1.5 rounded-md border border-red-200 text-red-600 text-xs font-semibold hover:bg-red-50 cursor-pointer shrink-0"
+                      >
+                        Remove
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handleApplyCoupon}
+                        className="px-3 py-1.5 rounded-md bg-gray-800 text-white text-xs font-semibold hover:bg-gray-700 cursor-pointer shrink-0"
+                      >
+                        Apply
+                      </button>
+                    )}
+                  </div>
+                  {couponError && (
+                    <p className="text-[11px] text-red-500 mt-1.5">
+                      {couponError}
+                    </p>
+                  )}
+                  {appliedCoupon && !isCouponEligible && (
+                    <p className="text-[11px] text-amber-600 mt-1.5">
+                      Subtotal must be at least $
+                      {Number(appliedCoupon.minOrderAmount || 0).toFixed(2)} to
+                      use {appliedCoupon.code}.
+                    </p>
+                  )}
+                  {isCouponEligible && (
+                    <p className="text-[11px] text-[#80B500] font-semibold mt-1.5">
+                      Coupon {appliedCoupon.code} applied!
+                    </p>
+                  )}
+                </div>
+
                 <div className="flex justify-between border-t border-gray-100 pt-3 mb-2 text-sm">
                   <span className="text-[#666E77] font-medium">Subtotal</span>
                   <span className="text-Primary font-bold">
                     ${subtotal.toFixed(2)}
                   </span>
                 </div>
+
+                {discountAmount > 0 && (
+                  <div className="flex justify-between mb-2 text-sm">
+                    <span className="text-[#666E77] font-medium">
+                      Discount ({appliedCoupon.code})
+                    </span>
+                    <span className="text-emerald-600 font-bold">
+                      -${discountAmount.toFixed(2)}
+                    </span>
+                  </div>
+                )}
 
                 <div className="flex justify-between border-b border-gray-100 pb-4 mb-4 text-sm">
                   <span className="text-[#666E77] font-medium">

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Container from "../common/Container";
 import {
   FaSearch,
@@ -8,12 +8,111 @@ import {
   FaSpinner,
 } from "react-icons/fa";
 import { Link } from "react-router-dom";
+import { getOrders, initDashboardStorage } from "../../utils/dashboardStorage";
+
+const STATUS_META = {
+  Pending: {
+    note: "Awaiting verification",
+    badge: "text-amber-600",
+    dot: "bg-amber-500 animate-pulse",
+  },
+  Processing: {
+    note: "Being prepared",
+    badge: "text-indigo-600",
+    dot: "bg-indigo-500 animate-pulse",
+  },
+  Shipped: {
+    note: "On the way",
+    badge: "text-sky-600",
+    dot: "bg-sky-500 animate-pulse",
+  },
+  Delivered: {
+    note: "Completed",
+    badge: "text-[#80B500]",
+    dot: "bg-[#80B500]",
+  },
+  Cancelled: {
+    note: "Order cancelled",
+    badge: "text-rose-600",
+    dot: "bg-rose-500",
+  },
+};
+
+function findTrackedOrder(orderIdQuery) {
+  const normalized = orderIdQuery.toLowerCase().trim();
+  if (!normalized) return null;
+
+  const dashboardOrders = getOrders();
+  const dashboardOrder = dashboardOrders.find(
+    (ord) => (ord.id || "").toLowerCase() === normalized,
+  );
+
+  let legacyOrders = [];
+  try {
+    const raw = localStorage.getItem("myOrders");
+    const parsed = raw ? JSON.parse(raw) : [];
+    legacyOrders = Array.isArray(parsed) ? parsed : [];
+  } catch {
+    legacyOrders = [];
+  }
+  const legacyOrder = legacyOrders.find(
+    (ord) => (ord.orderId || "").toLowerCase() === normalized,
+  );
+
+  if (!dashboardOrder && !legacyOrder) return null;
+
+  const legacyCustomer = legacyOrder?.customer || {};
+  const customerName =
+    `${legacyCustomer.firstName || ""} ${legacyCustomer.lastName || ""}`.trim() ||
+    dashboardOrder?.customerName ||
+    "Customer";
+
+  return {
+    orderId: dashboardOrder?.id || legacyOrder?.orderId,
+    date:
+      legacyOrder?.date ||
+      (dashboardOrder?.createdAt
+        ? new Date(dashboardOrder.createdAt).toLocaleDateString()
+        : "—"),
+    customerName,
+    phone: legacyCustomer.phone || "",
+    address: [legacyCustomer.address, legacyCustomer.city]
+      .filter(Boolean)
+      .join(", "),
+    paymentMethod:
+      legacyCustomer.paymentMethod || dashboardOrder?.paymentMethod || "Card",
+    senderNumber: legacyCustomer.senderNumber || "",
+    transactionId: legacyCustomer.transactionId || "",
+    status: dashboardOrder?.status || legacyOrder?.status || "Pending",
+    totalAmount: Number(
+      dashboardOrder?.total ?? legacyOrder?.totalAmount ?? 0,
+    ),
+  };
+}
 
 const TrackOrder = () => {
   const [searchId, setSearchId] = useState("");
   const [searchedOrder, setSearchedOrder] = useState(null);
   const [notFound, setNotFound] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    initDashboardStorage().catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (!searchedOrder?.orderId) return;
+    const syncOrder = () => {
+      const refreshed = findTrackedOrder(searchedOrder.orderId);
+      if (refreshed) setSearchedOrder(refreshed);
+    };
+    window.addEventListener("cabbage:storage-updated", syncOrder);
+    window.addEventListener("storage", syncOrder);
+    return () => {
+      window.removeEventListener("cabbage:storage-updated", syncOrder);
+      window.removeEventListener("storage", syncOrder);
+    };
+  }, [searchedOrder?.orderId]);
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -24,10 +123,7 @@ const TrackOrder = () => {
     setNotFound(false);
 
     setTimeout(() => {
-      const allOrders = JSON.parse(localStorage.getItem("myOrders")) || [];
-      const found = allOrders.find(
-        (ord) => ord.orderId.toLowerCase() === searchId.toLowerCase().trim(),
-      );
+      const found = findTrackedOrder(searchId);
 
       if (found) {
         setSearchedOrder(found);
@@ -102,60 +198,78 @@ const TrackOrder = () => {
               <div className="space-y-1.5 text-sm text-[#666E77]">
                 <p>
                   <strong className="text-gray-800">Customer Name:</strong>{" "}
-                  {searchedOrder.customer.firstName}{" "}
-                  {searchedOrder.customer.lastName}
+                  {searchedOrder.customerName}
                 </p>
-                <p>
-                  <strong className="text-gray-800">Phone:</strong>{" "}
-                  {searchedOrder.customer.phone}
-                </p>
-                <p>
-                  <strong className="text-gray-800">Delivery Address:</strong>{" "}
-                  {searchedOrder.customer.address},{" "}
-                  {searchedOrder.customer.city}
-                </p>
+                {searchedOrder.phone && (
+                  <p>
+                    <strong className="text-gray-800">Phone:</strong>{" "}
+                    {searchedOrder.phone}
+                  </p>
+                )}
+                {searchedOrder.address && (
+                  <p>
+                    <strong className="text-gray-800">Delivery Address:</strong>{" "}
+                    {searchedOrder.address}
+                  </p>
+                )}
                 <p>
                   <strong className="text-gray-800">Payment Method:</strong>{" "}
                   <span className="uppercase font-semibold text-gray-800">
-                    {searchedOrder.customer.paymentMethod}
+                    {searchedOrder.paymentMethod}
                   </span>
                 </p>
 
-                {(searchedOrder.customer.paymentMethod === "bkash" ||
-                  searchedOrder.customer.paymentMethod === "nagad") && (
-                  <div className="bg-green-50/70 p-3 rounded-lg border border-green-200 mt-2 space-y-1 text-xs">
-                    <p>
-                      <span className="font-semibold text-gray-700">
-                        Sender Number:
-                      </span>{" "}
-                      <span className="text-gray-900 font-mono">
-                        {searchedOrder.customer.senderNumber}
-                      </span>
-                    </p>
-                    <p>
-                      <span className="font-semibold text-gray-700">
-                        TrxID:
-                      </span>{" "}
-                      <span className="text-gray-900 font-mono font-bold">
-                        {searchedOrder.customer.transactionId}
-                      </span>
-                    </p>
-                  </div>
-                )}
+                {(searchedOrder.paymentMethod.toLowerCase() === "bkash" ||
+                  searchedOrder.paymentMethod.toLowerCase() === "nagad") &&
+                  (searchedOrder.senderNumber || searchedOrder.transactionId) && (
+                    <div className="bg-green-50/70 p-3 rounded-lg border border-green-200 mt-2 space-y-1 text-xs">
+                      <p>
+                        <span className="font-semibold text-gray-700">
+                          Sender Number:
+                        </span>{" "}
+                        <span className="text-gray-900 font-mono">
+                          {searchedOrder.senderNumber}
+                        </span>
+                      </p>
+                      <p>
+                        <span className="font-semibold text-gray-700">
+                          TrxID:
+                        </span>{" "}
+                        <span className="text-gray-900 font-mono font-bold">
+                          {searchedOrder.transactionId}
+                        </span>
+                      </p>
+                    </div>
+                  )}
               </div>
 
               <div className="border-t pt-4">
                 <h4 className="font-bold text-xs text-gray-700 uppercase mb-3">
                   Order Status
                 </h4>
-                <div className="flex items-center justify-between text-xs font-semibold text-[#80B500] bg-white p-3 rounded-lg border border-gray-100">
-                  <span className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#80B500] animate-pulse"></span>
-                    Your order is currently{" "}
-                    <strong className="text-gray-800 ml-0.5">Pending</strong>{" "}
-                    (Awaiting verification).
-                  </span>
-                </div>
+                {(() => {
+                  const statusInfo = STATUS_META[searchedOrder.status] || {
+                    note: "Status updated",
+                    badge: "text-[#80B500]",
+                    dot: "bg-[#80B500]",
+                  };
+                  return (
+                    <div
+                      className={`flex items-center justify-between text-xs font-semibold bg-white p-3 rounded-lg border border-gray-100 ${statusInfo.badge}`}
+                    >
+                      <span className="flex items-center gap-2">
+                        <span
+                          className={`w-2.5 h-2.5 rounded-full ${statusInfo.dot}`}
+                        ></span>
+                        Your order is currently{" "}
+                        <strong className="text-gray-800 ml-0.5">
+                          {searchedOrder.status}
+                        </strong>{" "}
+                        ({statusInfo.note}).
+                      </span>
+                    </div>
+                  );
+                })()}
               </div>
 
               <div className="border-t pt-4 flex justify-between items-center text-sm font-bold">
