@@ -12,6 +12,8 @@ import Overview from "./components/pages/dashboard/Overview";
 import DashboardProducts from "./components/pages/dashboard/Products";
 import Orders from "./components/pages/dashboard/Orders";
 import Coupons from "./components/pages/dashboard/Coupons";
+import DashboardLogin from "./components/pages/dashboard/DashboardLogin";
+import ProtectedDashboardRoute from "./components/pages/dashboard/ProtectedDashboardRoute";
 
 const Home = lazy(() => import("./components/pages/Home"));
 const About = lazy(() => import("./components/pages/About"));
@@ -53,11 +55,14 @@ function App() {
               <Route path="/wishlist" element={<Wishlist />} />
               <Route path="/track-order" element={<TrackOrder />} />
             </Route>
-            <Route path="/dashboard" element={<DashboardLayout />}>
-              <Route index element={<Overview />} />
-              <Route path="products" element={<DashboardProducts />} />
-              <Route path="orders" element={<Orders />} />
-              <Route path="coupons" element={<Coupons />} />
+            <Route path="/dashboard/login" element={<DashboardLogin />} />
+            <Route element={<ProtectedDashboardRoute />}>
+              <Route path="/dashboard" element={<DashboardLayout />}>
+                <Route index element={<Overview />} />
+                <Route path="products" element={<DashboardProducts />} />
+                <Route path="orders" element={<Orders />} />
+                <Route path="coupons" element={<Coupons />} />
+              </Route>
             </Route>
             <Route path="*" element={<Error />} />
           </Routes>

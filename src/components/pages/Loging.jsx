@@ -1,10 +1,28 @@
-import React from "react";
+import React, { useState } from "react";
 import { FaAngleRight } from "react-icons/fa";
 import Container from "../common/Container";
 import Button from "../common/Button";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { loginAdmin } from "../../utils/adminAuth";
 
 const Loging = () => {
+  const navigate = useNavigate();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setError("");
+
+    const result = loginAdmin({ email, password });
+    if (result.ok) {
+      navigate("/dashboard", { replace: true });
+      return;
+    }
+
+    setError(result.error);
+  };
   return (
     <section className="overflow-hidden">
       {/* Banner Section */}
@@ -39,34 +57,51 @@ const Loging = () => {
                 </p>
               </div>
 
-              {/* Email Input */}
-              <div className="py-[14px] px-3 border border-[#C2C5E1] rounded-md focus-within:border-[#80B500] transition-colors">
-                <input
-                  className="text-Primary text-base font-Nunito outline-0 w-full bg-transparent"
-                  type="email"
-                  placeholder="Email Address"
-                />
-              </div>
+              <form onSubmit={handleSubmit}>
+                {error && (
+                  <p
+                    role="alert"
+                    className="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600 font-Nunito"
+                  >
+                    {error}
+                  </p>
+                )}
 
-              {/* Password Input */}
-              <div className="py-[14px] px-3 border border-[#C2C5E1] rounded-md my-4 md:my-5 focus-within:border-[#80B500] transition-colors">
-                <input
-                  className="text-Primary text-base font-Nunito outline-0 w-full bg-transparent"
-                  type="password"
-                  placeholder="Password"
-                />
-              </div>
+                {/* Email Input */}
+                <div className="py-[14px] px-3 border border-[#C2C5E1] rounded-md focus-within:border-[#80B500] transition-colors">
+                  <input
+                    className="text-Primary text-base font-Nunito outline-0 w-full bg-transparent"
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Email Address"
+                  />
+                </div>
 
-              <Link
-                to=""
-                className="text-[#546375] text-sm md:text-base font-Nunito hover:text-[#80B500] transition-colors inline-block"
-              >
-                Forgot your password?
-              </Link>
+                {/* Password Input */}
+                <div className="py-[14px] px-3 border border-[#C2C5E1] rounded-md my-4 md:my-5 focus-within:border-[#80B500] transition-colors">
+                  <input
+                    className="text-Primary text-base font-Nunito outline-0 w-full bg-transparent"
+                    type="password"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Password"
+                  />
+                </div>
 
-              <div className="my-6 md:my-[28px]">
-                <Button className="w-full" btnTxt={"Sign In"} />
-              </div>
+                <Link
+                  to=""
+                  className="text-[#546375] text-sm md:text-base font-Nunito hover:text-[#80B500] transition-colors inline-block"
+                >
+                  Forgot your password?
+                </Link>
+
+                <div className="my-6 md:my-[28px]">
+                  <Button type="submit" className="w-full" btnTxt={"Sign In"} />
+                </div>
+              </form>
 
               <p className="text-[#546375] text-sm md:text-base font-Nunito text-center">
                 Don't Have an Account?{" "}
