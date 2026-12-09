@@ -5,7 +5,7 @@ import Images from "../common/Images";
 import topLogo from "/src/assets/topLogo.png";
 import { Link } from "react-router-dom";
 import { FaHeart, FaTruckFast } from "react-icons/fa6"; // 🔹 ট্র্যাকিংয়ের জন্য FaTruckFast ইমপোর্ট করা হলো
-import { useWishlist } from "../../context/WishlistContext";
+import { useWishlist } from "../../hooks/useWishlist";
 
 const HeaderTop = () => {
   const { wishlistItems } = useWishlist();

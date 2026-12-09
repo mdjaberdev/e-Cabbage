@@ -1,9 +1,9 @@
 import React from "react";
-import { useWishlist } from "../../context/WishlistContext";
+import { useWishlist } from "../../hooks/useWishlist";
 import Container from "../common/Container";
 import Images from "../common/Images";
 import { AiOutlineDelete, AiOutlineShopping } from "react-icons/ai";
-import { useCart } from "../../context/CartContext";
+import { useCart } from "../../hooks/useCart";
 import { Link } from "react-router-dom";
 
 const Wishlist = () => {

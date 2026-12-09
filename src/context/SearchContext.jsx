@@ -1,6 +1,5 @@
-import React, { createContext, useContext, useState } from "react";
-
-const SearchContext = createContext();
+import React, { useState } from "react";
+import { SearchContext } from "./contextObjects";
 
 export const SearchProvider = ({ children }) => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -10,12 +9,4 @@ export const SearchProvider = ({ children }) => {
       {children}
     </SearchContext.Provider>
   );
-};
-
-export const useSearch = () => {
-  const context = useContext(SearchContext);
-  if (!context) {
-    throw new Error("useSearch must be used within a SearchProvider");
-  }
-  return context;
 };

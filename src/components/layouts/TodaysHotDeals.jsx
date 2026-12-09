@@ -4,7 +4,7 @@ import { FaStar, FaFire } from "react-icons/fa6";
 import { LuShoppingCart, LuCheck } from "react-icons/lu";
 
 import Container from "../common/Container";
-import { useCart } from "../../context/CartContext";
+import { useCart } from "../../hooks/useCart";
 import { getProducts, initDashboardData } from "../../utils/dashboardStorage";
 
 const animationStyles = `

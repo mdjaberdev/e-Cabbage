@@ -181,7 +181,9 @@ export default function DashboardLayout({ children }) {
           Management
         </p>
       )}
-      {NAV_ITEMS.map(({ label, description, to, icon: Icon, end }) => (
+      {NAV_ITEMS.map(({ label, description, to, icon, end }) => {
+        const Icon = icon;
+        return (
         <NavLink
           key={to}
           to={to}
@@ -242,7 +244,8 @@ export default function DashboardLayout({ children }) {
             </>
           )}
         </NavLink>
-      ))}
+        );
+      })}
     </nav>
   );
 

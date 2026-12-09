@@ -13,8 +13,8 @@ import stardark from "/src/assets/productStardrak.png";
 import Container from "../common/Container";
 import Images from "../common/Images";
 import Badge from "../common/Badge";
-import { useCart } from "../../context/CartContext";
-import { useWishlist } from "../../context/WishlistContext";
+import { useCart } from "../../hooks/useCart";
+import { useWishlist } from "../../hooks/useWishlist";
 
 // ================= Dynamic Star Rating Helper =================
 const StarRating = ({ rating = 4, size = "w-[13px] h-[13px]" }) => {

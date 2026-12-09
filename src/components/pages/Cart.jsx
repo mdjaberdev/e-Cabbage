@@ -6,7 +6,7 @@ import Button from "../common/Button";
 
 import { AiOutlineDelete } from "react-icons/ai";
 import { Link } from "react-router-dom";
-import { useCart } from "../../context/CartContext";
+import { useCart } from "../../hooks/useCart";
 
 const Cart = () => {
   const { cartItems, addToCart, decreaseQuantity, removeFromCart } = useCart();

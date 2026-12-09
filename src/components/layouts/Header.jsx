@@ -5,7 +5,7 @@ import logo from "/src/assets/logo.png";
 import { IoSearchOutline } from "react-icons/io5";
 import { HiMenuAlt3, HiX } from "react-icons/hi";
 import { Link, useNavigate } from "react-router-dom";
-import { useSearch } from "../../context/SearchContext";
+import { useSearch } from "../../hooks/useSearch";
 import { getProducts, initDashboardData } from "../../utils/dashboardStorage";
 
 const Header = () => {
@@ -18,7 +18,6 @@ const Header = () => {
   useEffect(() => {
     const query = searchQuery ? searchQuery.trim() : "";
     if (!query) {
-      setSuggestions([]);
       return;
     }
 
@@ -40,6 +39,9 @@ const Header = () => {
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
+  const activeSuggestions =
+    searchQuery && searchQuery.trim() ? suggestions : [];
+
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (searchRef.current && !searchRef.current.contains(event.target)) {
@@ -52,8 +54,8 @@ const Header = () => {
 
   const handleSearch = (e) => {
     e.preventDefault();
-    if (suggestions.length > 0) {
-      navigate(`/product/${suggestions[0].id}`);
+    if (activeSuggestions.length > 0) {
+      navigate(`/product/${activeSuggestions[0].id}`);
       setSearchQuery("");
       setSuggestions([]);
       setOpenMenu(false);
@@ -103,7 +105,13 @@ const Header = () => {
                     type="text"
                     placeholder="Find Products"
                     value={searchQuery || ""}
-                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      setSearchQuery(value);
+                      if (!value.trim()) {
+                        setSuggestions([]);
+                      }
+                    }}
                     className="outline-none text-sm text-[#797D95] font-Nunito w-full bg-transparent"
                   />
                   <button
@@ -114,9 +122,9 @@ const Header = () => {
                   </button>
                 </form>
 
-                {suggestions.length > 0 && (
+                {activeSuggestions.length > 0 && (
                   <ul className="absolute left-0 right-0 mt-2 bg-white border border-gray-200 rounded-xl shadow-xl z-50 overflow-hidden">
-                    {suggestions.map((product) => (
+                    {activeSuggestions.map((product) => (
                       <li
                         key={product.id}
                         onClick={() => handleSelectProduct(product.id)}

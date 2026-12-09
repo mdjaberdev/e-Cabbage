@@ -198,7 +198,9 @@ export default function Overview() {
       {/* KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {kpiCards.map(
-          ({ label, value, helper, icon: Icon, accent, topBar }) => (
+          ({ label, value, helper, icon, accent, topBar }) => {
+            const Icon = icon;
+            return (
             <DashboardCard
               key={label}
               isDark={isDark}
@@ -227,7 +229,8 @@ export default function Overview() {
                 </span>
               </div>
             </DashboardCard>
-          ),
+            );
+          },
         )}
       </div>
 

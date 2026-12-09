@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { LuShoppingCart } from "react-icons/lu";
-import { useCart } from "../../context/CartContext";
+import { useCart } from "../../hooks/useCart";
 import CartDrawer from "./CartDrawer";
 
 const FloatingCart = () => {

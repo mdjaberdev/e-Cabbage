@@ -5,8 +5,8 @@ import productStarDrk from "/src/assets/productStardrak.png";
 import { LuShoppingCart } from "react-icons/lu";
 import { FaRegHeart, FaHeart } from "react-icons/fa6";
 import { AiOutlineZoomIn, AiOutlineClose } from "react-icons/ai";
-import { useCart } from "../../context/CartContext";
-import { useWishlist } from "../../context/WishlistContext";
+import { useCart } from "../../hooks/useCart";
+import { useWishlist } from "../../hooks/useWishlist";
 import { Link } from "react-router-dom";
 
 const Products = ({

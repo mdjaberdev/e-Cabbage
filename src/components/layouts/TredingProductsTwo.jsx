@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import Container from "../common/Container";
 import Images from "../common/Images";
-import { useCart } from "../../context/CartContext";
+import { useCart } from "../../hooks/useCart";
 import { getProducts, initDashboardData } from "../../utils/dashboardStorage";
  // Apnar CartContext er proper path din
 

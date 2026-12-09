@@ -4,8 +4,8 @@ import Container from "../common/Container";
 import { FaAngleRight, FaStar } from "react-icons/fa";
 import { FaRegHeart, FaHeart } from "react-icons/fa6";
 import { LuShoppingCart } from "react-icons/lu";
-import { useCart } from "../../context/CartContext";
-import { useWishlist } from "../../context/WishlistContext";
+import { useCart } from "../../hooks/useCart";
+import { useWishlist } from "../../hooks/useWishlist";
 import { getProductById, initDashboardData } from "../../utils/dashboardStorage";
 
 const ProductDetails = () => {
