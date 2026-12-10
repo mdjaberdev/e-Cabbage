@@ -24,20 +24,33 @@ export const CartProvider = ({ children }) => {
     }
   }, [cartItems]);
 
-  const addToCart = (product) => {
+  const addToCart = (product, quantityToAdd = 1) => {
     const title = product?.productTitle || product?.title || "Item";
     const toastId = `cart-${product.id}`;
+    const qty = Math.max(1, Number(quantityToAdd) || 1);
+
+    if (product.stock !== undefined && Number(product.stock) <= 0) {
+      toast.error("Sorry, this item is out of stock!", {
+        toastId: `${toastId}-out`,
+      });
+      return;
+    }
 
     const existingItem = cartItems.find((item) => item.id === product.id);
 
     if (existingItem) {
       if (
         product.stock !== undefined &&
-        existingItem.quantity >= product.stock
+        existingItem.quantity + qty > product.stock
       ) {
-        toast.error("Sorry, this item is out of stock!", {
-          toastId: `${toastId}-out`,
-        });
+        toast.error(
+          existingItem.quantity >= product.stock
+            ? "Sorry, this item is out of stock!"
+            : `Only ${product.stock - existingItem.quantity} more available in stock!`,
+          {
+            toastId: `${toastId}-out`,
+          },
+        );
         return;
       }
 
@@ -45,13 +58,20 @@ export const CartProvider = ({ children }) => {
       setCartItems((prevItems) =>
         prevItems.map((item) =>
           item.id === product.id
-            ? { ...item, quantity: item.quantity + 1 }
+            ? { ...item, quantity: item.quantity + qty }
             : item,
         ),
       );
     } else {
+      if (product.stock !== undefined && qty > product.stock) {
+        toast.error(`Only ${product.stock} available in stock!`, {
+          toastId: `${toastId}-out`,
+        });
+        return;
+      }
+
       toast.success(`"${title}" added to your cart!`, { toastId });
-      setCartItems((prevItems) => [...prevItems, { ...product, quantity: 1 }]);
+      setCartItems((prevItems) => [...prevItems, { ...product, quantity: qty }]);
     }
 
     // Product add korar sathe sathe cart drawer visible/open hobe

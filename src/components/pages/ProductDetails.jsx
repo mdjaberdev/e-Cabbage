@@ -60,15 +60,16 @@ const ProductDetails = () => {
   const handleAddToCart = () => {
     if (!product) return;
 
-    for (let i = 0; i < quantity; i++) {
-      addToCart({
+    addToCart(
+      {
         id: product.id,
         productTitle: product.title,
         productPrice: `$${product.price}`,
         productImg: product.thumbnail,
         stock: product.stock,
-      });
-    }
+      },
+      quantity,
+    );
 
     setQuantity(1);
   };

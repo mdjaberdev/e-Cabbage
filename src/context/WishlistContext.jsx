@@ -28,7 +28,7 @@ export const WishlistProvider = ({ children }) => {
     const exists = wishlistItems.some((item) => item.id === product.id);
 
     if (exists) {
-      toast.denger(`"${title}" removed from your wishlist!`, { toastId });
+      toast.error(`"${title}" removed from your wishlist!`, { toastId });
       setWishlistItems((prev) => prev.filter((item) => item.id !== product.id));
     } else {
       toast.success(`"${title}" added to your wishlist!`, { toastId });

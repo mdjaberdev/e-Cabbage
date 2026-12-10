@@ -35,7 +35,13 @@ const TredingProductsTwo = () => {
 
   // Handle Add To Cart using Context
   const handleAddToCart = (product) => {
-    addToCart(product);
+    addToCart({
+      id: product.id,
+      productTitle: product.title,
+      productPrice: `$${Number(product.price || 0).toFixed(2)}`,
+      productImg: product.thumbnail,
+      stock: product.stock ?? 0,
+    });
 
     // Temporary success notification
     setNotification(`"${product.title}" added to cart!`);

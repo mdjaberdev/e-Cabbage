@@ -87,7 +87,7 @@ const ProductGrid = ({
               productTitle={item.title}
               productReview={`(${rating})`}
               productPrice={`$${item.price.toFixed(2)}`}
-              stock={item.stock || 10}
+              stock={item.stock ?? 10}
               className={
                 viewMode === "list" ? "sm:flex-row !flex-row items-center" : ""
               }
