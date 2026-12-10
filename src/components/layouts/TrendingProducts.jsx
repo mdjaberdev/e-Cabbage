@@ -16,7 +16,6 @@ import Badge from "../common/Badge";
 import { useCart } from "../../hooks/useCart";
 import { useWishlist } from "../../hooks/useWishlist";
 
-// ================= Dynamic Star Rating Helper =================
 const StarRating = ({ rating = 4, size = "w-[13px] h-[13px]" }) => {
   const fullStars = Math.round(rating);
   return (
@@ -32,7 +31,6 @@ const StarRating = ({ rating = 4, size = "w-[13px] h-[13px]" }) => {
   );
 };
 
-// ================= Skeleton Card for Loading State =================
 const ProductSkeleton = () => (
   <div className="bg-white border border-gray-200 rounded-xl p-4 animate-pulse flex flex-col justify-between h-[330px]">
     <div className="w-full h-48 bg-gray-200 rounded-lg"></div>
@@ -47,7 +45,6 @@ const ProductSkeleton = () => (
   </div>
 );
 
-// ================= Product Card =================
 const ProductCard = ({ item, onZoom }) => {
   const { cartItems, addToCart } = useCart();
   const { wishlistItems, toggleWishlist } = useWishlist();
@@ -138,7 +135,6 @@ const ProductCard = ({ item, onZoom }) => {
             />
           )}
 
-          {/* Action Buttons (Visible on hover in Desktop, subtle bottom bar on Mobile) */}
           <div
             className="
               opacity-100 lg:opacity-0
@@ -178,7 +174,6 @@ const ProductCard = ({ item, onZoom }) => {
               <LuShoppingCart size={17} />
             </button>
 
-            {/* Wishlist Button */}
             <button
               type="button"
               title={isLoved ? "Remove from Wishlist" : "Add to Wishlist"}
@@ -279,7 +274,6 @@ const ProductCard = ({ item, onZoom }) => {
   );
 };
 
-// ================= Main Trending Products Component =================
 const TrendingProducts = () => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -391,7 +385,6 @@ const TrendingProducts = () => {
                 srcImg={trendingImg}
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
-              {/* Subtle overlay for better text readability */}
               <div className="absolute inset-0 bg-gradient-to-r from-white/90 via-white/60 to-transparent"></div>
 
               <div className="absolute inset-0 p-7 flex flex-col justify-center">
@@ -427,8 +420,6 @@ const TrendingProducts = () => {
           </div>
         </Container>
       </section>
-
-      {/* Unified Quick-View Zoom Modal */}
       {zoomedProduct && (
         <div
           className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/65 backdrop-blur-xs p-4 animate-fadeIn"

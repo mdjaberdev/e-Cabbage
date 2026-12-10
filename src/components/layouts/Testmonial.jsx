@@ -5,7 +5,7 @@ import Container from "../common/Container";
 import NextArrow from "../common/NextArrow";
 import PreveArrow from "../common/PreveArrow";
 
-// ================= Testimonial Data =================
+//  Testimonial Data 
 const testimonials = [
   {
     id: 1,
@@ -52,7 +52,7 @@ const getInitials = (name) =>
     .join("")
     .toUpperCase();
 
-// ================= Card =================
+//  Card 
 const TestimonialCard = ({ item, isFront }) => (
   <div className="w-full h-full bg-white p-6 sm:p-10 rounded-[24px] shadow-[0_20px_50px_rgba(0,0,0,0.08)] border border-gray-100 flex flex-col justify-between">
     <div className={`transition-opacity duration-500 ${isFront ? "opacity-100" : "opacity-30"}`}>
@@ -97,7 +97,6 @@ const TestimonialCard = ({ item, isFront }) => (
   </div>
 );
 
-// ================= Main =================
 const Testmonial = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [slideDirection, setSlideDirection] = useState("next");
@@ -122,7 +121,6 @@ const Testmonial = () => {
     setCurrentIndex(index);
   };
 
-  // Autoplay (hover/focus e pause, index bodlale timer reset)
   useEffect(() => {
     if (isPaused) return;
     const reduceMotion = window.matchMedia?.(
@@ -140,7 +138,6 @@ const Testmonial = () => {
     if (e.key === "ArrowLeft") handlePrev();
   };
 
-  // Swipe
   const handleTouchStart = (e) => {
     touchStartX.current = e.touches[0].clientX;
     setIsPaused(true);

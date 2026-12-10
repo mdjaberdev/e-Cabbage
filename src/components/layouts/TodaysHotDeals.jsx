@@ -18,7 +18,6 @@ const animationStyles = `
   }
 `;
 
-// ================= Helpers =================
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const getTimeLeft = () => {
@@ -35,7 +34,6 @@ const getTimeLeft = () => {
   };
 };
 
-// Local date onujayi daily index (midnight e change hobe)
 const getDayIndex = (dateString, length) => {
   if (!length) return 0;
   const d = new Date(dateString);
@@ -48,7 +46,6 @@ const getDayIndex = (dateString, length) => {
 const pad = (n) => String(n).padStart(2, "0");
 const formatPrice = (value) => `$${Number(value).toFixed(2)}`;
 
-// ================= Small Components =================
 const RatingStars = ({ rating = 0 }) => {
   const filled = Math.round(rating);
   return (
@@ -108,7 +105,6 @@ const SkeletonText = () => (
   </div>
 );
 
-// ================= Main Component =================
 const TodaysHotDeals = () => {
   const [time, setTime] = useState(getTimeLeft);
   const [today, setToday] = useState(() => new Date().toDateString());
@@ -160,7 +156,6 @@ const TodaysHotDeals = () => {
     };
   }, []);
 
-  // Countdown + midnight e notun deal
   useEffect(() => {
     const interval = setInterval(() => {
       setTime(getTimeLeft());
@@ -207,7 +202,6 @@ const TodaysHotDeals = () => {
 
       <Container>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* Left: Product Card */}
           <div className="lg:col-span-5 flex justify-center w-full">
             {loading ? (
               <SkeletonCard />
@@ -280,7 +274,6 @@ const TodaysHotDeals = () => {
             )}
           </div>
 
-          {/* Right: Text + Countdown */}
           <div className="lg:col-span-7 lg:pl-6 text-center lg:text-left">
             {loading ? (
               <SkeletonText />
@@ -306,7 +299,6 @@ const TodaysHotDeals = () => {
               </div>
             )}
 
-            {/* Countdown */}
             <div className="mt-8 sm:mt-10">
               <p className="text-[#223645] text-sm font-Nunito font-bold mb-4">
                 Deal ends in:
@@ -338,7 +330,6 @@ const TodaysHotDeals = () => {
               </div>
             </div>
 
-            {/* Action Buttons */}
             <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row justify-center lg:justify-start gap-4">
               <Link
                 to={activeProduct ? `/product/${activeProduct.id}` : "#"}

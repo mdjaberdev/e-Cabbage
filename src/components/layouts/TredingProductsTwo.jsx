@@ -3,11 +3,11 @@ import Container from "../common/Container";
 import Images from "../common/Images";
 import { useCart } from "../../hooks/useCart";
 import { getProducts, initDashboardData } from "../../utils/dashboardStorage";
- // Apnar CartContext er proper path din
+ 
 
 const TredingProductsTwo = () => {
   const [products, setProducts] = useState([]);
-  const { addToCart, cartItems } = useCart(); // Context theke addToCart ebong cartItems nawa holo
+  const { addToCart, cartItems } = useCart(); 
   const [notification, setNotification] = useState("");
 
   useEffect(() => {
@@ -33,7 +33,6 @@ const TredingProductsTwo = () => {
     };
   }, []);
 
-  // Handle Add To Cart using Context
   const handleAddToCart = (product) => {
     addToCart({
       id: product.id,
@@ -43,7 +42,6 @@ const TredingProductsTwo = () => {
       stock: product.stock ?? 0,
     });
 
-    // Temporary success notification
     setNotification(`"${product.title}" added to cart!`);
     setTimeout(() => {
       setNotification("");

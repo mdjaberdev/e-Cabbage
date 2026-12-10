@@ -266,7 +266,7 @@ const Footer = () => {
               text-center
             "
             >
-              © TunaThemes 2024 All rights reserved.
+              © TunaThemes 2026 All rights reserved.
             </p>
 
             <div

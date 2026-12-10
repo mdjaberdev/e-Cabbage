@@ -13,7 +13,7 @@ const CATEGORIES = [
   { key: "fish", label: "Fish & Meat" },
 ];
 
-// Map DummyJSON grocery product IDs to each design tab
+
 const CATEGORY_PRODUCT_IDS = {
   food: [27, 28, 29, 32, 34, 39, 42, 20],
   vegetables: [21, 25, 26, 35, 37, 31, 16, 30],

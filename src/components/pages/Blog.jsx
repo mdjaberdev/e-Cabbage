@@ -24,9 +24,7 @@ const Blog = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
 
-  // All 10 blog posts with verified working image links
   const blogPosts = [
-    // --- Vegetables items ---
     {
       id: 1,
       title: "10 Amazing Health Benefits of Consuming Organic Vegetables Daily",
@@ -137,7 +135,6 @@ const Blog = () => {
     { name: "Fishes & meats", count: 2 },
   ];
 
-  // Filter posts based on category and search query
   const filteredPosts = blogPosts.filter((post) => {
     const matchesCategory =
       selectedCategory === "All" || post.category === selectedCategory;

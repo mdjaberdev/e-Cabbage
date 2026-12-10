@@ -14,7 +14,6 @@ import Fac4 from "/src/assets/productsFacilitieFour.png";
 import Fac5 from "/src/assets/productsFacilitiesFive.png";
 import Fac6 from "/src/assets/productsFacilitiesSix.png";
 
-// ================= Config =================
 const STORAGE_KEY = "facility_product";
 const REFRESH_AFTER_MS = 10 * 60 * 1000; // 10 minute
 
@@ -55,7 +54,7 @@ const saveProduct = (product) => {
   }
 };
 
-// ================= Small Components =================
+
 const FeatureCard = ({ item, align = "left", index }) => {
   const isRight = align === "right";
 
@@ -121,7 +120,7 @@ const LoadingSkeleton = () => (
   </div>
 );
 
-// ================= Main Component =================
+//  Main Component
 const ProductsFacilities = () => {
   const [saved] = useState(() => readSaved());
 

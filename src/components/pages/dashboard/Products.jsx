@@ -269,7 +269,6 @@ export default function Products() {
         </button>
       </div>
 
-      {/* Responsive Products Table */}
       <div
         className={`overflow-hidden rounded-2xl border shadow-xs ${cardSurface}`}
       >

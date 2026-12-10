@@ -4,7 +4,7 @@ import { FaRegUser } from "react-icons/fa";
 import Images from "../common/Images";
 import topLogo from "/src/assets/topLogo.png";
 import { Link } from "react-router-dom";
-import { FaHeart, FaTruckFast } from "react-icons/fa6"; // 🔹 ট্র্যাকিংয়ের জন্য FaTruckFast ইমপোর্ট করা হলো
+import { FaHeart, FaTruckFast } from "react-icons/fa6"; 
 import { useWishlist } from "../../hooks/useWishlist";
 import { getCurrentUser, USER_AUTH_EVENT } from "../../utils/userAuth";
 import { getCoupons, initDashboardStorage } from "../../utils/dashboardStorage";
