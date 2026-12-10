@@ -83,11 +83,11 @@ const Checkout = () => {
   const getShippingCost = (cityName) => {
     const city = cityName.toLowerCase().trim();
     if (city === "dhaka") {
-      return 60;
+      return 2;
     } else if (city === "") {
       return 0;
     } else {
-      return 130;
+      return 4;
     }
   };
 

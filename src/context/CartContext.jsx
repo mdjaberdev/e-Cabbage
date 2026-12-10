@@ -75,7 +75,7 @@ export const CartProvider = ({ children }) => {
     }
 
     // Product add korar sathe sathe cart drawer visible/open hobe
-    setIsCartOpen(true);
+    setIsCartOpen(false);
   };
 
   const increaseQuantity = (id) => {
